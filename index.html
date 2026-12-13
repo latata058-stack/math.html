@@ -1,0 +1,3509 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mathmath.html</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            tech: ['Rajdhani', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-void: #090714;
+      --card-surface: #121026;
+      --border-subtle: rgba(168, 85, 247, 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(124, 58, 237, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 25%, rgba(236, 72, 153, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(14, 165, 233, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, #070510 0%, #100c24 55%, #090714 100%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Floating Bokeh Orbs matching Aetherforge aesthetic */
+    .bokeh-orb {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      filter: blur(2px);
+      opacity: 0.35;
+      z-index: 0;
+      animation: floatBokeh linear infinite;
+    }
+    @keyframes floatBokeh {
+      0% { transform: translateY(0px) translateX(0px) scale(1); }
+      50% { transform: translateY(-28px) translateX(14px) scale(1.08); }
+      100% { transform: translateY(0px) translateX(0px) scale(1); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0c0a1d; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #9333ea, #ec4899); border-radius: 9999px; }
+
+    /* Aetherforge Glass Panels */
+    .af-panel {
+      background: linear-gradient(160deg, rgba(22, 19, 46, 0.92) 0%, rgba(13, 11, 29, 0.95) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Gradients */
+    .btn-magenta-purple {
+      background: linear-gradient(90deg, #ec4899 0%, #9333ea 100%);
+      transition: all 0.2s ease;
+    }
+    .btn-magenta-purple:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(217, 70, 239, 0.4);
+    }
+    .btn-gold-pink {
+      background: linear-gradient(90deg, #f59e0b 0%, #ec4899 100%);
+      transition: all 0.2s ease;
+    }
+    .btn-gold-pink:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+    .btn-cyan-blue {
+      background: linear-gradient(90deg, #06b6d4 0%, #2563eb 100%);
+      transition: all 0.2s ease;
+    }
+    .btn-cyan-blue:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
+    }
+
+    /* Card Rarity Styles & Holographic Foil */
+    .holo-foil {
+      background: linear-gradient(
+        125deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.1) 36%,
+        rgba(251, 191, 36, 0.22) 47%,
+        rgba(56, 189, 248, 0.22) 54%,
+        rgba(236, 72, 153, 0.22) 61%,
+        transparent 80%
+      );
+      background-size: 240% 240%;
+      animation: holoShimmer 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes holoShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .rarity-Common { border: 2px solid #64748b; background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%); }
+    .rarity-Rare { border: 2px solid #38bdf8; background: linear-gradient(165deg, #0c4a6e 0%, #0f172a 100%); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+    .rarity-Epic { border: 2px solid #c084fc; background: linear-gradient(165deg, #4c1d95 0%, #110d26 100%); box-shadow: 0 0 15px rgba(192, 132, 252, 0.35); }
+    .rarity-Legendary {
+      border: 2px solid #fbbf24;
+      background: linear-gradient(165deg, #78350f 0%, #1c1917 55%, #451a03 100%);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+    }
+    .rarity-Mythic {
+      border: 2px solid #fb7185;
+      background: linear-gradient(150deg, #881337 0%, #1e1b4b 52%, #701a75 100%);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.6);
+      animation: mythicGlow 2.8s infinite alternate;
+    }
+    .rarity-Secret {
+      border: 2.5px solid transparent;
+      background-image: linear-gradient(150deg, #170d2e, #090c1f), linear-gradient(125deg, #ff0080, #ff8c00, #38bdf8, #a855f7, #ff0080);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 0 28px rgba(236, 72, 153, 0.7), 0 0 14px rgba(56, 189, 248, 0.55);
+      animation: secretHue 4.5s linear infinite;
+    }
+    .rarity-Admin {
+      border: 3px solid #f43f5e;
+      background: radial-gradient(circle at top, #500724 0%, #09090b 78%);
+      box-shadow: 0 0 36px rgba(244, 63, 94, 0.9), inset 0 0 22px rgba(251, 191, 36, 0.45);
+    }
+
+    @keyframes mythicGlow {
+      0% { box-shadow: 0 0 16px rgba(244, 63, 94, 0.45); }
+      100% { box-shadow: 0 0 30px rgba(251, 191, 36, 0.8); }
+    }
+    @keyframes secretHue {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    /* Card Hover */
+    .tcg-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .tcg-card:hover {
+      transform: translateY(-5px) scale(1.03);
+      z-index: 10;
+    }
+
+    /* Mutation Glows */
+    .mut-Burning { box-shadow: inset 0 0 18px rgba(249, 115, 22, 0.8) !important; }
+    .mut-Frostbitten { box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.8) !important; }
+    .mut-Overcharged { box-shadow: inset 0 0 18px rgba(250, 204, 21, 0.85) !important; }
+    .mut-Abyssal { box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.85) !important; }
+    .mut-Radiant { box-shadow: inset 0 0 18px rgba(253, 224, 71, 0.9) !important; }
+    .mut-Cursed { box-shadow: inset 0 0 20px rgba(236, 72, 153, 0.9) !important; }
+
+    /* Cinematic Pull Animations */
+    @keyframes cardFlipStandard {
+      0% { opacity: 0; transform: scale(0.55) rotateY(90deg); }
+      100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+    }
+    .anim-pull-standard { animation: cardFlipStandard 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    @keyframes legendaryBurst {
+      0% { opacity: 0; transform: scale(0.3) rotateY(180deg); box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+      55% { opacity: 1; transform: scale(1.14) rotateY(-10deg); box-shadow: 0 0 50px rgba(251, 191, 36, 0.95); }
+      100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+    }
+    .anim-pull-Legendary { animation: legendaryBurst 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes mythicRift {
+      0% { opacity: 0; transform: scale(0.18) rotate(-14deg) rotateY(180deg); filter: brightness(2.8); }
+      45% { opacity: 1; transform: scale(1.2) rotate(5deg) rotateY(0deg); box-shadow: 0 0 60px rgba(244, 63, 94, 1); filter: brightness(1.35); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); filter: brightness(1); }
+    }
+    .anim-pull-Mythic { animation: mythicRift 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes secretSupernova {
+      0% { opacity: 0; transform: scale(0.08) rotateY(360deg); filter: brightness(4.5) saturate(2); }
+      42% { opacity: 1; transform: scale(1.26) rotateY(0deg); box-shadow: 0 0 80px rgba(236, 72, 153, 1), 0 0 45px rgba(56, 189, 248, 1); }
+      75% { transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1) saturate(1); }
+    }
+    .anim-pull-Secret, .anim-pull-Admin { animation: secretSupernova 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes spinCircleSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .astral-circle-bg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 500px;
+      height: 500px;
+      pointer-events: none;
+      animation: spinCircleSlow 18s linear infinite;
+    }
+
+    @keyframes flashFade {
+      0% { opacity: 0.88; }
+      100% { opacity: 0; }
+    }
+    .flash-overlay { animation: flashFade 0.8s ease-out forwards; }
+
+    /* Mutation Rain Drops */
+    .rain-drop {
+      position: fixed;
+      top: -24px;
+      width: 3px;
+      height: 24px;
+      background: linear-gradient(to bottom, transparent, #ec4899, #fbbf24);
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 45;
+      animation: rainFall linear infinite;
+    }
+    @keyframes rainFall {
+      to { transform: translateY(106vh); }
+    }
+
+    /* Floating Combat Damage */
+    @keyframes floatDmg {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-34px) scale(1.25); }
+    }
+    .dmg-popup {
+      position: absolute;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 800;
+      pointer-events: none;
+      animation: floatDmg 0.95s ease-out forwards;
+      z-index: 40;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500 selection:text-white">
+
+  <!-- Ambient Floating Bokeh Orbs -->
+  <div id="bokehContainer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Mutation Rain Particles Container -->
+  <div id="mutationRainContainer" class="fixed inset-0 pointer-events-none z-40 hidden"></div>
+
+  <!-- Global Mutation Rain Top Banner -->
+  <div id="mutationRainBanner" class="hidden bg-gradient-to-r from-fuchsia-700 via-amber-500 to-fuchsia-700 text-white text-center py-1.5 px-4 text-xs sm:text-sm font-bold tracking-wider uppercase shadow-lg z-50 relative">
+    🌧️ COSMIC MUTATION RAIN ACTIVE! ALL PACK MUTATION ODDS BOOSTED TO 30%! 🌧️
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ======================================================================= -->
+  <!-- 1. AETHERFORGE ACCOUNT GATE                                             -->
+  <!-- ======================================================================= -->
+  <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#06040e]/90 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-2xl bg-[#161130] border-2 border-amber-400/75 p-7 sm:p-9 shadow-[0_0_50px_rgba(139,92,246,0.35)] relative z-10 text-center">
+      <!-- Crossed Swords Emblem -->
+      <div class="text-4xl mb-2 select-none drop-shadow">⚔️</div>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-wide text-white uppercase">
+        AETHERFORGE ACCOUNT
+      </h1>
+      <p class="text-xs text-slate-300 mt-1.5 mb-6">
+        Create an account or log in to save your progress forever on this device & cloud.
+      </p>
+
+      <!-- Login / Register Toggle Pill -->
+      <div class="grid grid-cols-2 bg-[#0d0a1f] p-1 rounded-xl border border-white/10 mb-5">
+        <button id="tabLoginBtn" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-white btn-magenta-purple shadow">
+          Login
+        </button>
+        <button id="tabRegisterBtn" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+          Register
+        </button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5 text-left">
+        <div>
+          <input id="authUsername" type="text" required minlength="3" maxlength="20" placeholder="Username"
+                 class="w-full px-4 py-3 rounded-xl bg-[#1c1a33] border border-white/10 focus:border-fuchsia-400 focus:outline-none text-sm text-white placeholder-slate-400" />
+        </div>
+        <div>
+          <input id="authPassword" type="password" required minlength="4" placeholder="Password"
+                 class="w-full px-4 py-3 rounded-xl bg-[#1c1a33] border border-white/10 focus:border-fuchsia-400 focus:outline-none text-sm text-white placeholder-slate-400" />
+        </div>
+        <div id="authErrorBox" class="hidden text-xs text-rose-300 bg-rose-950/70 border border-rose-500/40 rounded-lg p-2.5"></div>
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl btn-cyan-blue text-white font-bold text-sm tracking-wide shadow-lg">
+          Login
+        </button>
+      </form>
+
+      <div class="mt-4">
+        <button type="button" onclick="loginAsGuest()" class="text-xs text-slate-400 hover:text-slate-200 underline transition">
+          Play as Guest (progress not saved across devices)
+        </button>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="cloudStatusBadge" class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Connecting Cloud...
+        </span>
+        <span>22 Packs • 1,031 Cards</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 2. MAIN AETHERFORGE SHELL                                               -->
+  <!-- ======================================================================= -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col relative z-10">
+
+    <!-- TOP HEADER & ICON NAVIGATION BAR -->
+    <header class="bg-[#0b0818]/95 backdrop-blur-xl border-b border-white/10 sticky top-0 z-30 px-3 sm:px-5 pt-2.5 pb-2">
+      <div class="max-w-[1440px] mx-auto flex flex-col gap-2">
+
+        <!-- Row 1: Brand + Scrollable Icon Nav Bar -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+          <!-- Left Brand -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 border border-amber-300/60 flex items-center justify-center text-white shadow-md">
+                ★
+              </div>
+              <div>
+                <div class="font-display font-black text-base sm:text-lg tracking-wider bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-300 bg-clip-text text-transparent leading-none">
+                  AETHERFORGE
+                </div>
+                <div class="text-[9px] font-bold tracking-[0.22em] text-slate-400 uppercase mt-0.5">
+                  MULTIVERSE ANIME TCG
+                </div>
+              </div>
+            </div>
+
+            <!-- Mobile Sign Out -->
+            <div class="flex xl:hidden items-center gap-2">
+              <span id="mobileUserLabel" class="text-xs font-bold text-fuchsia-300">Player</span>
+              <button onclick="logoutUser()" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-950/80 border border-white/10 text-[11px] text-slate-300">Sign Out</button>
+            </div>
+          </div>
+
+          <!-- Center/Right Pill Nav Bar -->
+          <nav class="flex items-center gap-1 bg-[#130f29] border border-white/10 rounded-2xl p-1 overflow-x-auto">
+            <button onclick="switchTab('arena')" data-tab="arena" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[68px] btn-magenta-purple text-white">
+              <span class="text-sm leading-none mb-0.5">⚔️</span><span>NPC Arena</span>
+            </button>
+            <button onclick="switchTab('shop')" data-tab="shop" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[68px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">🏪</span><span>Anime Shop</span>
+            </button>
+            <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[74px] text-slate-300 hover:bg-white/5 relative">
+              <span class="text-sm leading-none mb-0.5">🎒</span>
+              <span class="flex items-center gap-1">Inventory <span id="navInventoryBadge" class="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">0</span></span>
+            </button>
+            <button onclick="switchTab('binder')" data-tab="binder" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[84px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">📕</span>
+              <span>Binder (<span id="navBinderCount">0</span>/1031)</span>
+            </button>
+            <button onclick="switchTab('pvp')" data-tab="pvp" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[68px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">🌐</span><span>Online PvP</span>
+            </button>
+            <button onclick="switchTab('story')" data-tab="story" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[68px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">📖</span><span>Story Mode</span>
+            </button>
+            <button onclick="switchTab('advent')" data-tab="advent" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[62px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">🎄</span><span>Advent</span>
+            </button>
+            <button onclick="switchTab('appraisal')" data-tab="appraisal" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[66px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">🔮</span><span>Appraisal</span>
+            </button>
+            <button onclick="switchTab('quests')" data-tab="quests" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[62px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">📋</span><span>Quests</span>
+            </button>
+            <button onclick="switchTab('tower')" data-tab="tower" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[62px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">🗼</span><span>Tower</span>
+            </button>
+            <button onclick="switchTab('pass')" data-tab="pass" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[58px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">🎫</span><span>Pass</span>
+            </button>
+            <button onclick="switchTab('profile')" data-tab="profile" class="nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[62px] text-slate-300 hover:bg-white/5">
+              <span class="text-sm leading-none mb-0.5">👤</span><span>Profile</span>
+            </button>
+            <!-- DEVELOPER / ADMIN EXCLUSIVE COMMANDS TAB -->
+            <button id="navCommandsBtn" onclick="switchTab('commands')" data-tab="commands" class="hidden nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-black flex flex-col items-center min-w-[74px] bg-gradient-to-r from-rose-600 to-amber-500 text-white border border-amber-200/60 shadow-md">
+              <span class="text-sm leading-none mb-0.5">⚡</span><span>Commands</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Row 2: Status Strip (Gold Pill, Deck Pill, Serums, Crystals, Operator Info) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Gold Pill -->
+            <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1a1528] border border-amber-500/40 text-amber-300 font-bold">
+              <span>🪙</span>
+              <span id="headerGold">1638</span>
+            </div>
+            <!-- Deck Pill -->
+            <button onclick="switchTab('binder')" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1f142e] border border-fuchsia-500/40 text-fuchsia-200 font-semibold hover:border-fuchsia-400 transition">
+              <span>🃏</span>
+              <span>Deck: <strong id="headerDeckCount" class="text-white">0</strong>/12</span>
+            </button>
+            <!-- Mutation Serum Quick Drink Pill -->
+            <button onclick="drinkMutationSerum()" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#151833] border border-cyan-500/35 text-cyan-200 font-semibold hover:border-cyan-400 transition" title="Click to drink a Mutation Serum (+15% Mutation chance for 5 pulls)">
+              <span>🧬</span>
+              <span>Serums: <strong id="headerSerums" class="text-white">0</strong></span>
+              <span class="text-[10px] text-fuchsia-300 ml-1">(Odds: <span id="headerMutOdds">5%</span>)</span>
+            </button>
+            <!-- Appraisal Crystal Pill -->
+            <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#151833] border border-purple-500/35 text-purple-200 font-semibold" title="Appraisal Crystals (Free Card Appraisals)">
+              <span>💎</span>
+              <span>Crystals: <strong id="headerCrystals" class="text-white">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Desktop Account Badge & Sign Out -->
+          <div class="hidden xl:flex items-center gap-2.5">
+            <span class="text-slate-400">Summoner: <strong id="headerUsername" class="text-white">Player</strong></span>
+            <span id="headerRoleBadge" class="hidden px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider">DEVELOPER</span>
+            <button onclick="logoutUser()" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-rose-950/70 border border-white/10 hover:border-rose-500/40 text-xs text-slate-300 hover:text-rose-200 transition">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN WORKSPACE VIEWS                                                  -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-[1400px] w-full mx-auto p-3 sm:p-6">
+
+      <!-- ==================== 1. NPC ARENA TAB ==================== -->
+      <section id="tab-arena" class="tab-section space-y-5">
+        <div class="af-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">Multiverse Rival Gauntlet</span>
+            <h2 class="font-display text-2xl font-extrabold text-white mt-1.5">⚔️ NPC ARENA</h2>
+            <p class="text-xs text-slate-300">Challenge iconic anime duos & captains to earn Gold bounties and First-Clear Booster Packs!</p>
+          </div>
+          <div class="text-xs text-slate-400 bg-black/40 px-3.5 py-2 rounded-xl border border-white/10">
+            Rivals Defeated: <strong id="npcClearedCount" class="text-amber-300">0</strong> / 12
+          </div>
+        </div>
+
+        <div id="npcArenaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- ==================== 2. ANIME SHOP TAB ==================== -->
+      <section id="tab-shop" class="tab-section hidden space-y-6">
+        <!-- Multiverse Summon Store Hero Banner -->
+        <div class="af-panel rounded-2xl p-5 sm:p-6 border border-indigo-400/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
+              🏪 MULTIVERSE SUMMON STORE
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-2">
+              21 ANIME UNIVERSE BOOSTER PACKS
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Each standard pack features a 50-card universe pool (with at least 2 Secrets, 7 Mythics & 10 Legendaries!), plus our 30-card Christmas Multiverse Pack. Purchased packs go straight to your <strong class="text-amber-300">Inventory Vault</strong>.
+            </p>
+          </div>
+          <button onclick="switchTab('inventory')" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm whitespace-nowrap shadow-lg transition self-start lg:self-center">
+            🎒 Go to Inventory (<span id="shopInvCount">0</span>)
+          </button>
+        </div>
+
+        <!-- Special Packs Row -->
+        <div>
+          <h3 class="font-display text-lg font-bold text-amber-300 mb-3 flex items-center gap-2">
+            <span>✨</span> Special Packs
+          </h3>
+          <div id="specialPacksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- 20 Anime Universe Booster Packs -->
+        <div>
+          <h3 class="font-display text-lg font-bold text-white mb-3 flex items-center gap-2">
+            <span>🌌</span> Anime Universe Packs (50 Cards Each)
+          </h3>
+          <div id="standardPacksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. INVENTORY VAULT TAB ==================== -->
+      <section id="tab-inventory" class="tab-section hidden space-y-6">
+        <div class="af-panel rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl font-extrabold text-white">🎒 INVENTORY VAULT</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Open your purchased booster packs, Battle Pass rewards, and Developer-gifted Unreleased packs here!
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="drinkMutationSerum()" class="px-4 py-2.5 rounded-xl btn-magenta-purple text-white font-bold text-xs shadow">
+              🧬 Use Mutation Serum (<span id="invSerumBtnCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="inventoryPacksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- ==================== 4. BINDER & 12-CARD DECK TAB ==================== -->
+      <section id="tab-binder" class="tab-section hidden space-y-6">
+        <!-- Active 12-Card Multiverse Deck -->
+        <div class="af-panel rounded-2xl p-5 border border-fuchsia-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-white">🃏 ACTIVE MULTIVERSE DECK (<span id="binderDeckCount">0</span>/12)</h2>
+              <p class="text-xs text-slate-400">Click any card in your Binder below to add or remove it from your 12-card battle squad.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="autoBuildBestDeck()" class="px-4 py-2 rounded-xl btn-magenta-purple text-white font-bold text-xs shadow">
+                ⚡ Auto-Build Strongest 12
+              </button>
+            </div>
+          </div>
+          <div id="activeDeckGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
+        </div>
+
+        <!-- Binder Search & Filter Bar -->
+        <div class="af-panel rounded-2xl p-4 flex flex-wrap items-center gap-3">
+          <input id="binderSearchInput" oninput="renderBinder()" type="text" placeholder="Search anime hero, skill, or universe..." class="flex-1 min-w-[190px] px-3.5 py-2 rounded-xl bg-[#0d0a1f] border border-white/10 text-xs sm:text-sm text-white focus:border-fuchsia-400 focus:outline-none" />
+          <select id="binderRarityFilter" onchange="renderBinder()" class="px-3 py-2 rounded-xl bg-[#0d0a1f] border border-white/10 text-xs sm:text-sm text-white">
+            <option value="ALL">All Rarities</option>
+            <option value="Admin">Admin Exclusive</option>
+            <option value="Secret">Secret</option>
+            <option value="Mythic">Mythic</option>
+            <option value="Legendary">Legendary</option>
+            <option value="Epic">Epic</option>
+            <option value="Rare">Rare</option>
+            <option value="Common">Common</option>
+          </select>
+          <select id="binderMutationFilter" onchange="renderBinder()" class="px-3 py-2 rounded-xl bg-[#0d0a1f] border border-white/10 text-xs sm:text-sm text-white">
+            <option value="ALL">All Mutations</option>
+            <option value="MUTATED">Mutated Only</option>
+            <option value="Burning">Burning</option>
+            <option value="Frostbitten">Frostbitten</option>
+            <option value="Overcharged">Overcharged</option>
+            <option value="Abyssal">Abyssal</option>
+            <option value="Radiant">Radiant</option>
+            <option value="Cursed">Cursed</option>
+          </select>
+          <span class="text-xs text-slate-300 ml-auto">Total Copies: <strong id="binderTotalCopies" class="text-amber-300">0</strong></span>
+        </div>
+
+        <!-- Binder Cards Grid -->
+        <div id="binderCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+      </section>
+
+      <!-- ==================== 5. ONLINE MULTIVERSE PVP ARENA ==================== -->
+      <section id="tab-pvp" class="tab-section hidden space-y-6">
+        <div class="af-panel rounded-2xl p-6 sm:p-8 border border-indigo-400/25 max-w-4xl mx-auto text-center">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[10px] font-bold uppercase tracking-widest">
+            🌐 LIVE REALTIME DUELS
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-black text-white mt-3">
+            ONLINE MULTIVERSE PVP ARENA
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-xl mx-auto">
+            Bring your custom 12-card anime deck online! Win live matches to earn <strong class="text-amber-300">+200 🪙</strong> and a free <strong class="text-amber-300">Booster Pack</strong>.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-7 text-left">
+            <!-- Quick Matchmaking Card -->
+            <div class="rounded-2xl bg-[#0d0a1f] border border-white/10 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="font-display text-base font-extrabold text-cyan-300 flex items-center gap-2">
+                  <span>⚡</span> QUICK MATCHMAKING
+                </h3>
+                <p class="text-xs text-slate-400 mt-1.5">
+                  Automatically pair against another online duelist in the Multiverse Queue.
+                </p>
+              </div>
+              <button onclick="findOnlineOpponent()" class="mt-6 w-full py-3 rounded-xl btn-cyan-blue text-white font-bold text-xs sm:text-sm shadow-lg">
+                Find Online Opponent
+              </button>
+            </div>
+
+            <!-- Private Room Duel Card -->
+            <div class="rounded-2xl bg-[#0d0a1f] border border-white/10 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="font-display text-base font-extrabold text-fuchsia-300 flex items-center gap-2">
+                  <span>🔑</span> PRIVATE ROOM DUEL
+                </h3>
+                <p class="text-xs text-slate-400 mt-1.5">
+                  Create a 5-letter room code to duel a friend directly.
+                </p>
+              </div>
+              <div class="mt-5 space-y-2.5">
+                <button onclick="createPrivatePvPRoom()" class="w-full py-2.5 rounded-xl btn-magenta-purple text-white font-bold text-xs sm:text-sm shadow">
+                  Create Private Room
+                </button>
+                <div class="flex gap-2">
+                  <input id="pvpRoomCodeInput" type="text" maxlength="5" placeholder="CODE" class="flex-1 px-3 py-2 rounded-xl bg-[#16132e] border border-white/10 text-xs font-mono uppercase text-white focus:border-fuchsia-400 focus:outline-none" />
+                  <button onclick="joinPrivatePvPRoom()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition">
+                    Join
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Cloud Summoners Roster -->
+          <div class="mt-7 pt-6 border-t border-white/10 text-left">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Online & Cloud-Registered Duelists</span>
+              <button onclick="renderPvPRoster()" class="text-xs text-cyan-400 hover:underline">↻ Refresh</button>
+            </div>
+            <div id="pvpOnlineRoster" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. STORY MODE TAB ==================== -->
+      <section id="tab-story" class="tab-section hidden space-y-6">
+        <div class="af-panel rounded-2xl p-5 sm:p-6">
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Multiverse Campaign</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1.5">📖 STORY MODE: SHATTERED REALMS</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Conquer anime realms in sequence to unlock new chapters, Gold bounties, and guaranteed Booster Packs.</p>
+
+          <div id="storyChaptersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. ADVENT CALENDAR TAB ==================== -->
+      <section id="tab-advent" class="tab-section hidden space-y-6">
+        <div class="af-panel rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold text-white">🎄 WINTER SOLSTICE ADVENT CALENDAR</h2>
+              <p class="text-xs text-slate-300 mt-1">Open festive doors to claim Gold, Mutation Serums, Christmas Multiverse Packs, and Day 25 Secret Seraphina!</p>
+            </div>
+            <div class="text-xs bg-[#0d0a1f] border border-emerald-400/30 px-3.5 py-2 rounded-xl text-emerald-300 font-bold">
+              Claimed: <span id="adventClaimedText">0</span> / 25
+            </div>
+          </div>
+
+          <div id="adventGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. CARD APPRAISAL LAB TAB ==================== -->
+      <section id="tab-appraisal" class="tab-section hidden space-y-6">
+        <div class="af-panel rounded-2xl p-5 sm:p-6 border border-indigo-400/25">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
+            <span>🔮</span> CARD APPRAISAL LAB
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Select a card from your binder, then appraise it for a permanent trait & stat boost. Best traits are rare. Costs <strong class="text-amber-300">1000 Gold</strong> (or 1 Appraisal Crystal). Mutated cards can be appraised again.
+          </p>
+        </div>
+
+        <div class="af-panel rounded-2xl p-6 max-w-xl mx-auto text-center space-y-4">
+          <div id="appraisalPreviewSlot" class="min-h-[180px] flex items-center justify-center text-sm text-slate-400">
+            No card selected
+          </div>
+
+          <button onclick="openAppraisalPicker()" class="w-full py-3 rounded-xl bg-[#27243d] hover:bg-[#322e4d] text-white font-bold text-xs sm:text-sm transition">
+            Select Card from Binder
+          </button>
+
+          <button id="appraiseConfirmBtn" onclick="executeAppraisal()" disabled class="w-full py-3 rounded-xl btn-gold-pink disabled:opacity-45 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+            Appraise Selected Card (1000 🪙)
+          </button>
+        </div>
+
+        <!-- Inline Binder Picker for Appraisal -->
+        <div id="appraisalPickerDrawer" class="hidden af-panel rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-base font-bold text-white">Choose a Card from Your Binder</h3>
+            <button onclick="document.getElementById('appraisalPickerDrawer').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white">✕ Close</button>
+          </div>
+          <div id="appraisalPickerGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 max-h-[420px] overflow-y-auto"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. DAILY QUESTS TAB ==================== -->
+      <section id="tab-quests" class="tab-section hidden space-y-6">
+        <div class="af-panel rounded-2xl p-5 sm:p-6 border border-indigo-400/25">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
+            <span>📋</span> DAILY QUESTS
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Complete quests every day for Gold and Booster Packs.
+          </p>
+        </div>
+
+        <div id="dailyQuestsList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== 10. INFINITE TOWER TAB ==================== -->
+      <section id="tab-tower" class="tab-section hidden space-y-6">
+        <div class="rounded-2xl p-6 sm:p-7 bg-gradient-to-r from-[#231047] via-[#341663] to-[#231047] border border-fuchsia-400/30 shadow-xl">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-black text-white flex items-center gap-2">
+                <span>🗼</span> INFINITE TOWER
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-200 mt-1">
+                Climb as high as you can. Difficulty rises every floor. Win fights to gain permanent run buffs!
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 mt-4">
+                <button onclick="startTowerRun()" class="px-6 py-2.5 rounded-xl btn-magenta-purple text-white font-bold text-xs sm:text-sm shadow-lg">
+                  Start Tower Run
+                </button>
+                <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-200 cursor-pointer select-none">
+                  <input id="towerAutoFightCheckbox" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
+                  <span>Auto-Fight (AI plays for you)</span>
+                </label>
+              </div>
+
+              <div class="mt-4 text-xs text-slate-300 space-y-1">
+                <div id="towerActiveBuffsText">No buffs yet</div>
+                <div class="text-slate-200 font-medium">Ready to climb. Build up to a 12-card deck for maximum power.</div>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <div class="font-display font-black text-xl sm:text-2xl text-amber-300">Floor <span id="towerFloorDisplay">1</span></div>
+              <div class="text-xs text-slate-300 mt-0.5">Best: <span id="towerBestDisplay">1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- How Tower Works Box -->
+        <div class="af-panel rounded-2xl p-5 sm:p-6">
+          <h3 class="font-bold text-sm text-white mb-2.5">How Tower Works</h3>
+          <ul class="list-disc list-inside text-xs text-slate-300 space-y-1.5">
+            <li>Each floor is a harder AI opponent (more health, better cards, higher stats).</li>
+            <li>Every win gives a random buff for the rest of the run (+Attack, +Health, Gold, etc.).</li>
+            <li>Turn on <strong>Auto-Fight</strong> and the AI will play your turns automatically.</li>
+            <li>Your progress resets if you lose, but best floor is saved forever.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== 11. FREE & PREMIUM BATTLE PASS TAB ==================== -->
+      <section id="tab-pass" class="tab-section hidden space-y-6">
+        <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-[#211145] via-[#2c1659] to-[#211145] border border-amber-400/35 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-300 font-semibold">Free & Premium tracks • 40 tiers</span>
+                <span id="bpPremiumActivePill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase">★ PREMIUM PASS ACTIVE</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-1">🎫 AETHERFORGE SEASON PASS</h2>
+            </div>
+
+            <button id="unlockPremiumPassBtn" onclick="purchasePremiumPass()" class="px-5 py-3 rounded-xl btn-gold-pink text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+              👑 Unlock Premium Pass (20,000 🪙)
+            </button>
+          </div>
+
+          <!-- XP Progress Bar -->
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-amber-300">Tier <span id="bpCurrentTierText">0</span></span>
+              <span class="text-slate-300"><span id="bpCurrentXpText">0</span> / 100 XP</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-[#0c081c] overflow-hidden border border-white/10">
+              <div id="bpXpBarFill" class="h-full bg-gradient-to-r from-fuchsia-500 via-amber-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Dual Reward Track (Top = Free, Bottom = Premium) -->
+        <div id="battlePassHorizontalTrack" class="flex gap-3 overflow-x-auto pb-4 pt-1"></div>
+      </section>
+
+      <!-- ==================== 12. PLAYER PROFILE TAB ==================== -->
+      <section id="tab-profile" class="tab-section hidden space-y-6">
+        <div class="af-panel rounded-2xl p-5 sm:p-6 border border-indigo-400/25">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2.5">
+            <span>👤</span> PLAYER PROFILE
+          </h2>
+        </div>
+
+        <div class="af-panel rounded-2xl p-6 space-y-5">
+          <div class="space-y-2 text-sm">
+            <div><span class="font-bold text-white">Title:</span> <span id="profileTitleText" class="text-amber-300 font-bold">Rookie</span></div>
+            <div><span class="font-bold text-white">Favorite Card:</span> <span id="profileFavCardText" class="text-cyan-300 font-semibold">None</span></div>
+          </div>
+
+          <button onclick="openFavoriteCardPicker()" class="px-4 py-2.5 rounded-xl bg-[#27243d] hover:bg-[#322e4d] text-white font-semibold text-xs transition">
+            Set Favorite from Binder
+          </button>
+
+          <!-- Favorite Card Preview -->
+          <div id="profileFavCardPreview" class="max-w-[180px]"></div>
+
+          <!-- Deck Code Export / Import -->
+          <div class="pt-4 border-t border-white/10 space-y-3">
+            <label class="block text-sm font-bold text-white">Deck Code</label>
+            <div class="flex gap-2">
+              <input id="deckCodeInput" type="text" placeholder="Paste deck code..." class="flex-1 px-4 py-2.5 rounded-xl bg-[#16132e] border border-white/10 text-xs font-mono text-white focus:border-cyan-400 focus:outline-none" />
+              <button onclick="importDeckCode()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">
+                Import
+              </button>
+            </div>
+            <button onclick="copyMyDeckCode()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition">
+              Copy My Deck Code
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Favorite Card Picker -->
+        <div id="favCardPickerDrawer" class="hidden af-panel rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-base font-bold text-white">Select Favorite Card from Binder</h3>
+            <button onclick="document.getElementById('favCardPickerDrawer').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white">✕ Close</button>
+          </div>
+          <div id="favCardPickerGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 max-h-[380px] overflow-y-auto"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 13. EXCLUSIVE DEVELOPER / ADMIN COMMANDS TAB ==================== -->
+      <section id="tab-commands" class="tab-section hidden space-y-6">
+        <div class="af-panel rounded-2xl p-6 border-2 border-rose-500/60 bg-gradient-to-br from-rose-950/50 via-[#120d26] to-amber-950/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-rose-500/30">
+            <div>
+              <span class="px-2.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black tracking-widest uppercase">ROOT DEVELOPER CONSOLE</span>
+              <h2 class="font-display text-2xl font-black text-white mt-1">⚡ AETHERFORGE SYSTEM COMMANDS</h2>
+              <p class="text-xs text-rose-200/80">Restricted to Developer & promoted Admins. Manage accounts, trigger Mutation Rain, or grant Unreleased packs.</p>
+            </div>
+            <div class="text-xs font-mono text-amber-300">
+              Operator: <strong id="adminOperatorLabel">DevMaster</strong>
+            </div>
+          </div>
+
+          <!-- Command Documentation Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 my-5 text-xs">
+            <div class="bg-black/60 border border-rose-500/30 rounded-xl p-3">
+              <code class="text-rose-400 font-bold">/ban (player username)</code>
+              <p class="text-slate-300 mt-1">Deletes & permanently bans the player's account. (Protected: DevMaster cannot be banned).</p>
+            </div>
+            <div class="bg-black/60 border border-amber-500/30 rounded-xl p-3">
+              <code class="text-amber-400 font-bold">/give (user) (card/item/money)</code>
+              <p class="text-slate-300 mt-1">
+                • <code>/give User unreleased</code> (Gifted Secret/Mythic/Leg Pack)<br>
+                • <code>/give User admincard</code> (20HP/15ATK Admin Card)<br>
+                • <code>/give User 10000</code> (Gold) • <code>/give User serum 5</code>
+              </p>
+            </div>
+            <div class="bg-black/60 border border-fuchsia-500/30 rounded-xl p-3">
+              <code class="text-fuchsia-400 font-bold">/spawn mutation rain</code> & <code class="text-fuchsia-400 font-bold">/spawn mutation ring</code>
+              <p class="text-slate-300 mt-1">Toggles global Mutation Rain (30% mutation pull rate). Typing either command again stops it!</p>
+            </div>
+            <div class="bg-black/60 border border-cyan-500/30 rounded-xl p-3">
+              <code class="text-cyan-400 font-bold">/inspect (player username)</code>
+              <p class="text-slate-300 mt-1">Inspects target player's full cloud account stats, Gold, Binder size, and Inventory.</p>
+            </div>
+            <div class="bg-black/60 border border-emerald-500/30 rounded-xl p-3">
+              <code class="text-emerald-400 font-bold">/admin (player username)</code>
+              <p class="text-slate-300 mt-1">Promotes player to Admin (infinite Gold, all packs, Commands tab; cannot ban DevMaster).</p>
+            </div>
+          </div>
+
+          <!-- Command Input Bar -->
+          <form onsubmit="handleAdminCommand(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="adminCmdInput" type="text" placeholder="Enter command e.g. /spawn mutation rain, /give DevMaster unreleased, /ban BadUser..." class="flex-1 px-4 py-3 rounded-xl bg-black/90 border border-rose-500/50 focus:border-amber-400 focus:outline-none font-mono text-xs sm:text-sm text-emerald-300" />
+            <button type="submit" class="px-6 py-3 rounded-xl btn-gold-pink text-slate-950 font-black text-xs sm:text-sm tracking-wider shadow-lg">
+              EXECUTE
+            </button>
+          </form>
+
+          <!-- Quick Preset Buttons -->
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" onclick="fillCmd('/spawn mutation rain')" class="px-3 py-1.5 rounded-lg bg-fuchsia-950/90 hover:bg-fuchsia-900 border border-fuchsia-500/40 text-xs text-fuchsia-200 font-mono">🌧️ /spawn mutation rain</button>
+            <button type="button" onclick="fillCmd('/spawn mutation ring')" class="px-3 py-1.5 rounded-lg bg-pink-950/90 hover:bg-pink-900 border border-pink-500/40 text-xs text-pink-200 font-mono">🛑 /spawn mutation ring</button>
+            <button type="button" onclick="fillCmd(`/give ${state.user?.username || 'DevMaster'} unreleased`)" class="px-3 py-1.5 rounded-lg bg-purple-950/90 hover:bg-purple-900 border border-purple-400/50 text-xs text-purple-200 font-mono">🌌 Give Unreleased Pack</button>
+            <button type="button" onclick="fillCmd(`/give ${state.user?.username || 'DevMaster'} admincard`)" class="px-3 py-1.5 rounded-lg bg-amber-950/90 hover:bg-amber-900 border border-amber-500/40 text-xs text-amber-200 font-mono">👑 Give Admin Card (20HP/15ATK)</button>
+            <button type="button" onclick="fillCmd(`/give ${state.user?.username || 'DevMaster'} 50000`)" class="px-3 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/40 text-xs text-emerald-200 font-mono">🪙 +50,000 Gold</button>
+          </div>
+
+          <!-- Console Output Log -->
+          <div id="adminConsoleLog" class="mt-4 bg-black/90 border border-white/10 rounded-xl p-4 h-60 overflow-y-auto font-mono text-xs text-slate-300 space-y-1.5">
+            <div class="text-emerald-400">[SYSTEM] Aetherforge Root Command Console ready.</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 3. TACTICAL BATTLE OVERLAY MODAL (NPC, STORY, TOWER, ONLINE PVP)        -->
+  <!-- ======================================================================= -->
+  <div id="battleModal" class="hidden fixed inset-0 z-50 bg-[#05030c]/95 backdrop-blur-xl flex flex-col justify-between p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-5xl w-full mx-auto flex flex-col gap-3 my-auto">
+      <!-- Top Battle Header -->
+      <div class="af-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span id="battleModeTag" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full btn-magenta-purple text-white">NPC DUEL</span>
+          <h3 id="battleHeaderTitle" class="font-display text-base sm:text-xl font-extrabold text-white mt-1">Summoner vs Rival</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold text-amber-300">Turn <span id="battleTurnCount">1</span></span>
+          <button onclick="forfeitBattle()" class="px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-200">
+            Forfeit
+          </button>
+        </div>
+      </div>
+
+      <!-- Enemy Hero Bar -->
+      <div class="af-panel rounded-2xl p-3 border border-rose-500/35 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-rose-600/25 border border-rose-400 flex items-center justify-center text-lg">👹</div>
+          <div>
+            <div id="battleEnemyName" class="text-xs sm:text-sm font-bold text-rose-200">Rival</div>
+            <div class="w-40 sm:w-60 h-2.5 rounded-full bg-black/70 overflow-hidden mt-1">
+              <div id="battleEnemyHpBar" class="h-full bg-gradient-to-r from-rose-600 to-orange-500 transition-all duration-300" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="font-tech font-extrabold text-lg text-rose-300"><span id="battleEnemyHpText">25</span> / <span id="battleEnemyMaxHpText">25</span> HP</div>
+      </div>
+
+      <!-- 3-Lane Battlefield -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4">
+        <div id="enemyLane0" class="min-h-[160px] rounded-2xl bg-[#120b24] border border-rose-500/25 p-2 flex flex-col items-center justify-center relative"></div>
+        <div id="enemyLane1" class="min-h-[160px] rounded-2xl bg-[#120b24] border border-rose-500/25 p-2 flex flex-col items-center justify-center relative"></div>
+        <div id="enemyLane2" class="min-h-[160px] rounded-2xl bg-[#120b24] border border-rose-500/25 p-2 flex flex-col items-center justify-center relative"></div>
+
+        <div id="playerLane0" onclick="deployCardToLane(0)" class="min-h-[160px] rounded-2xl bg-[#101433] border-2 border-dashed border-cyan-400/35 hover:border-cyan-300 p-2 flex flex-col items-center justify-center cursor-pointer transition relative"></div>
+        <div id="playerLane1" onclick="deployCardToLane(1)" class="min-h-[160px] rounded-2xl bg-[#101433] border-2 border-dashed border-cyan-400/35 hover:border-cyan-300 p-2 flex flex-col items-center justify-center cursor-pointer transition relative"></div>
+        <div id="playerLane2" onclick="deployCardToLane(2)" class="min-h-[160px] rounded-2xl bg-[#101433] border-2 border-dashed border-cyan-400/35 hover:border-cyan-300 p-2 flex flex-col items-center justify-center cursor-pointer transition relative"></div>
+      </div>
+
+      <!-- Player Hero Bar & Attack Button -->
+      <div class="af-panel rounded-2xl p-3 border border-cyan-500/35 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-cyan-600/25 border border-cyan-400 flex items-center justify-center text-lg">🧙‍♂️</div>
+          <div>
+            <div id="battlePlayerName" class="text-xs sm:text-sm font-bold text-cyan-200">You</div>
+            <div class="w-40 sm:w-60 h-2.5 rounded-full bg-black/70 overflow-hidden mt-1">
+              <div id="battlePlayerHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-tech font-extrabold text-lg text-emerald-300"><span id="battlePlayerHpText">25</span> / <span id="battlePlayerMaxHpText">25</span> HP</span>
+          <button onclick="executeBattleTurn()" class="px-5 py-2.5 rounded-xl btn-gold-pink text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+            ⚔️ ATTACK & END TURN
+          </button>
+        </div>
+      </div>
+
+      <!-- Player Hand -->
+      <div>
+        <div class="text-[11px] text-slate-400 mb-1.5">Your Hand (Select a card below, then tap an empty lane above to deploy):</div>
+        <div id="battleHandGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Battle Log -->
+      <div id="battleLogFeed" class="bg-black/80 border border-white/10 rounded-xl p-3 h-24 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 4. CINEMATIC PACK OPENING & RARE PULL REVEAL MODAL                      -->
+  <!-- ======================================================================= -->
+  <div id="packRevealModal" class="hidden fixed inset-0 z-50 bg-black/94 backdrop-blur-xl flex flex-col items-center justify-center p-4 overflow-y-auto">
+    <div id="cinematicFlashOverlay" class="hidden fixed inset-0 pointer-events-none z-50"></div>
+
+    <!-- Rotating Astral Magic Circle -->
+    <svg id="astralCircleSvg" class="astral-circle-bg opacity-30" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="92" fill="none" stroke="#c084fc" stroke-width="1" stroke-dasharray="6 4"/>
+      <circle cx="100" cy="100" r="76" fill="none" stroke="#fbbf24" stroke-width="1.2"/>
+      <polygon points="100,12 176,144 24,144" fill="none" stroke="#ec4899" stroke-width="1"/>
+      <polygon points="100,188 176,56 24,56" fill="none" stroke="#38bdf8" stroke-width="1"/>
+    </svg>
+
+    <div class="max-w-5xl w-full text-center my-auto relative z-10">
+      <div id="pullRarityCallout" class="inline-block px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-2 bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200">
+        ✦ MULTIVERSE SUMMONING ✦
+      </div>
+      <h2 id="revealModalPackTitle" class="font-display text-2xl sm:text-4xl font-black text-amber-300 mb-1">BOOSTER PACK OPENED</h2>
+      <p class="text-xs sm:text-sm text-slate-300 mb-6">5 Anime Champions have been added to your Binder!</p>
+
+      <div id="revealedCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 justify-center mb-6"></div>
+
+      <button onclick="closePackRevealModal()" class="px-8 py-3 rounded-xl btn-magenta-purple text-white font-black text-sm shadow-xl">
+        SEND TO BINDER
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 5. CARD DETAIL MODAL                                                    -->
+  <!-- ======================================================================= -->
+  <div id="cardDetailModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeCardDetailModal()">
+    <div id="cardDetailBody" class="af-panel rounded-2xl max-w-sm w-full p-5 border border-white/20"></div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT ENGINE & FIREBASE CLOUD SYNC                                 -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // A. AMBIENT BOKEH ORBS GENERATOR
+    // =========================================================================
+    function spawnAmbientBokeh() {
+      const container = document.getElementById('bokehContainer');
+      const colors = ['#ec4899', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'];
+      for (let i = 0; i < 18; i++) {
+        const orb = document.createElement('div');
+        orb.className = 'bokeh-orb';
+        const size = 10 + Math.random() * 24;
+        orb.style.width = size + 'px';
+        orb.style.height = size + 'px';
+        orb.style.left = Math.random() * 100 + 'vw';
+        orb.style.top = Math.random() * 100 + 'vh';
+        orb.style.backgroundColor = colors[i % colors.length];
+        orb.style.animationDuration = (7 + Math.random() * 9) + 's';
+        orb.style.animationDelay = (-Math.random() * 6) + 's';
+        container.appendChild(orb);
+      }
+    }
+    spawnAmbientBokeh();
+
+    // =========================================================================
+    // B. FIREBASE CLOUD & SESSION STORAGE
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'aetherforge-multiverse-tcg';
+    let db = null;
+    let auth = null;
+    let firebaseReady = false;
+
+    const cloudUsersCache = new Map();
+    let globalServerEvents = { mutationRain: false };
+
+    async function initCloud() {
+      const badge = document.getElementById('cloudStatusBadge');
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const cfg = JSON.parse(__firebase_config);
+          const app = initializeApp(cfg);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          firebaseReady = true;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Backup Ready`;
+
+          // Global Server Events Listener (Mutation Rain)
+          const globalRef = doc(db, 'artifacts', appId, 'public', 'data', 'server_events', 'global');
+          onSnapshot(globalRef, (snap) => {
+            if (snap.exists()) {
+              setMutationRainActive(!!snap.data().mutationRain);
+            }
+          }, (err) => console.warn(err));
+
+          // Public Accounts Listener
+          const accountsCol = collection(db, 'artifacts', appId, 'public', 'data', 'aetherforge_accounts');
+          onSnapshot(accountsCol, (snap) => {
+            snap.forEach((d) => cloudUsersCache.set(d.id.toLowerCase(), d.data()));
+            if (state.user && !state.user.isGuest) {
+              const live = cloudUsersCache.get(state.user.username.toLowerCase());
+              if (!live || live.banned) {
+                showToast("Your account has been suspended by an Administrator.", "error");
+                logoutUser();
+              } else {
+                state.user = live;
+                refreshAllUI();
+              }
+            }
+          }, (err) => console.warn(err));
+        } else {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> Session Cloud Ready`;
+        }
+      } catch (e) {
+        console.warn("Firebase fallback:", e);
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> Session Cloud Ready`;
+      }
+
+      await seedDeveloperAccount();
+    }
+
+    // Exclusive Developer Account: DevMaster / AetherDev2026!
+    async function seedDeveloperAccount() {
+      let dev = await loadAccount("DevMaster");
+      if (!dev) {
+        const starter = [
+          makeCardInstance("ADMIN-001", "Cursed", "S+"),
+          makeCardInstance("XMAS-001", "Radiant", "S+"),
+          makeCardInstance("PACK1-001", "Burning", "S"),
+          makeCardInstance("PACK2-001", "Abyssal", "S"),
+          makeCardInstance("PACK9-001", "Overcharged", "S"),
+          makeCardInstance("PACK13-001", "Frostbitten", "A")
+        ];
+        dev = {
+          username: "DevMaster",
+          password: "AetherDev2026!",
+          isDev: true,
+          isAdmin: true,
+          isGuest: false,
+          banned: false,
+          gold: 9999999,
+          serums: 99,
+          serumPullsLeft: 0,
+          crystals: 50,
+          trophies: 3200,
+          title: "Multiverse Architect",
+          favoriteCardUid: starter[0].uid,
+          xp: 1200,
+          premiumPass: true,
+          bpFreeClaimed: [],
+          bpPremClaimed: [],
+          adventClaimed: [],
+          npcCleared: [],
+          storyChapter: 6,
+          towerFloor: 1,
+          towerBest: 15,
+          towerBuffs: { atk: 0, hp: 0 },
+          questStats: { wins: 0, packs: 0, appraisals: 0, claimed: [] },
+          inventoryPacks: [
+            { packId: "unreleased", source: "DEV VAULT" },
+            { packId: "pack_christmas", source: "WINTER GIFT" }
+          ],
+          deck: starter.map(c => c.uid),
+          binder: starter
+        };
+        await saveAccount(dev);
+      }
+    }
+
+    async function loadAccount(username) {
+      const key = username.trim().toLowerCase();
+      if (firebaseReady && db && auth?.currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'aetherforge_accounts', key);
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            const data = snap.data();
+            cloudUsersCache.set(key, data);
+            return data;
+          }
+        } catch (e) { console.warn(e); }
+      }
+      return cloudUsersCache.get(key) || null;
+    }
+
+    async function saveAccount(userObj) {
+      if (!userObj || userObj.isGuest) return;
+      const key = userObj.username.trim().toLowerCase();
+      cloudUsersCache.set(key, userObj);
+      if (firebaseReady && db && auth?.currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'aetherforge_accounts', key);
+          await setDoc(ref, userObj);
+        } catch (e) { console.warn(e); }
+      }
+    }
+
+    async function deleteAccount(username) {
+      const key = username.trim().toLowerCase();
+      cloudUsersCache.delete(key);
+      if (firebaseReady && db && auth?.currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'aetherforge_accounts', key);
+          await deleteDoc(ref);
+        } catch (e) { console.warn(e); }
+      }
+    }
+
+    // =========================================================================
+    // C. 22 ANIME PACKS & 1,031 CARDS WITH BESPOKE SECRET SVG ARTWORK
+    // =========================================================================
+    const ANIME_UNIVERSES = [
+      { id: 1, code: "SB-01", name: "Soul Reaper Pack", universe: "Soul Society", icon: "🌸", color: "#ec4899", names: ["Byakuya", "Ichigo", "Rukia", "Kenpachi", "Aizen", "Toshiro", "Yoruichi", "Ulquiorra", "Grimmjow", "Renji"] },
+      { id: 2, code: "CB-02", name: "Crimson Blade Pack", universe: "Demon Slayer", icon: "🔥", color: "#ef4444", names: ["Rengoku", "Tanjiro", "Nezuko", "Zenitsu", "Giyu", "Shinobu", "Tengen", "Akaza", "Muzan", "Inosuke"] },
+      { id: 3, code: "CD-03", name: "Cursed Domain Pack", universe: "Jujutsu Realm", icon: "👁️", color: "#8b5cf6", names: ["Gojo", "Sukuna", "Megumi", "Yuji", "Nobara", "Toji", "Yuta", "Maki", "Geto", "Nanami"] },
+      { id: 4, code: "SA-04", name: "Saiyan Apex Pack", universe: "Dragon Sphere", icon: "⚡", color: "#f59e0b", names: ["Goku", "Vegeta", "Gohan", "Broly", "Trunks", "Piccolo", "Frieza", "Beerus", "Whis", "Bardock"] },
+      { id: 5, code: "NT-05", name: "Shinobi Legacy Pack", universe: "Hidden Leaf", icon: "🌀", color: "#f97316", names: ["Naruto", "Sasuke", "Itachi", "Kakashi", "Madara", "Minato", "Obito", "Sakura", "Pain", "Jiraiya"] },
+      { id: 6, code: "HX-06", name: "Hunter Nen Pack", universe: "Hunter Exam", icon: "🎯", color: "#10b981", names: ["Killua", "Gon", "Hisoka", "Kurapika", "Chrollo", "Meruem", "Netero", "Feitan", "Illumi", "Biscuit"] },
+      { id: 7, code: "BC-07", name: "Grimoire Clover Pack", universe: "Clover Kingdom", icon: "🍀", color: "#22c55e", names: ["Asta", "Yuno", "Yami", "Noelle", "Julius", "Mereoleona", "Nacht", "Luck", "Licht", "Zenon"] },
+      { id: 8, code: "QA-08", name: "Plus Ultra Hero Pack", universe: "Quirk Academy", icon: "💥", color: "#eab308", names: ["Deku", "Bakugo", "Todoroki", "All Might", "Shigaraki", "Dabi", "Endeavor", "Hawks", "Mirko", "Aizawa"] },
+      { id: 9, code: "TH-09", name: "Survey Corps Pack", universe: "Titan Walls", icon: "🛡️", color: "#06b6d4", names: ["Levi", "Eren", "Mikasa", "Armin", "Erwin", "Reiner", "Annie", "Zeke", "Hange", "Historia"] },
+      { id: 10, code: "OP-10", name: "Grand Line Pirate Pack", universe: "New World", icon: "🏴‍☠️", color: "#e11d48", names: ["Luffy", "Zoro", "Sanji", "Shanks", "Kaido", "Law", "Ace", "Mihawk", "Yamato", "Boa"] },
+      { id: 11, code: "SAO-11", name: "Aincrad Swordsman Pack", universe: "Virtual Realm", icon: "⚔️", color: "#38bdf8", names: ["Kirito", "Asuna", "Alice", "Eugeo", "Sinon", "Yuuki", "Leafa", "Klein", "Heathcliff", "Bercouli"] },
+      { id: 12, code: "FM-12", name: "Astral Alchemist Pack", universe: "Amestris", icon: "⚗️", color: "#d97706", names: ["Edward", "Alphonse", "Mustang", "Scar", "Bradley", "Hawkeye", "Greed", "Envy", "Hohenheim", "Olivier"] },
+      { id: 13, code: "CG-13", name: "Geass Rebellion Pack", universe: "Britannia", icon: "♟️", color: "#a855f7", names: ["Lelouch", "C.C.", "Suzaku", "Kallen", "Jeremiah", "Schneizel", "Cornelia", "Rolo", "Xingke", "Anya"] },
+      { id: 14, code: "TG-14", name: "Tokyo Ghoul Pack", universe: "Anteiku", icon: "🎭", color: "#dc2626", names: ["Kaneki", "Touka", "Arima", "Juuzou", "Eto", "Amon", "Rize", "Uta", "Ayato", "Hinami"] },
+      { id: 15, code: "SL-15", name: "Shadow Monarch Pack", universe: "Gate Dungeon", icon: "👑", color: "#6366f1", names: ["Sung Jin-Woo", "Cha Hae-In", "Igris", "Beru", "Bellion", "Thomas Andre", "Go Gun-Hee", "Ashborn", "Esil", "Baek"] },
+      { id: 16, code: "CM-16", name: "Chainsaw Devil Pack", universe: "Public Safety", icon: "🪚", color: "#f43f5e", names: ["Denji", "Makima", "Power", "Aki", "Reze", "Kishibe", "Quanxi", "Pochita", "Angel", "Kobeni"] },
+      { id: 17, code: "FT-17", name: "Fairy Dragon Pack", universe: "Fiore Guild", icon: "🐉", color: "#fb923c", names: ["Natsu", "Erza", "Gray", "Lucy", "Laxus", "Jellal", "Gajeel", "Wendy", "Zeref", "Acnologia"] },
+      { id: 18, code: "OPM-18", name: "Caped Hero Pack", universe: "Z-City", icon: "🥊", color: "#facc15", names: ["Saitama", "Genos", "Tatsumaki", "Garou", "Bang", "King", "Sonic", "Fubuki", "Boros", "Blast"] },
+      { id: 19, code: "RE-19", name: "Zero Witch Pack", universe: "Lugunica", icon: "❄️", color: "#60a5fa", names: ["Emilia", "Rem", "Subaru", "Reinhard", "Echidna", "Beatrice", "Ram", "Roswaal", "Garfiel", "Satella"] },
+      { id: 20, code: "FG-20", name: "Holy Grail Servant Pack", universe: "Throne of Heroes", icon: "🏆", color: "#eab308", names: ["Saber", "Gilgamesh", "Archer", "Rin", "Lancer", "Mordred", "Jeanne", "Ishtar", "Scathach", "Karna"] }
+    ];
+
+    const EPITHETS = [
+      "Honored One", "Bankai Unbound", "Eclipse Sovereign", "Ultra Instinct", "Shadow Monarch",
+      "Astral Ascendant", "Heavenly Tyrant", "Starlight Blade", "Void Walker", "Dragon Emperor",
+      "Crimson Tempest", "Infinity Breaker", "Divine Herald", "Frost Empress", "Thunder God",
+      "Calamity Striker", "Phantom Assassin", "Eternal Guardian", "Sunfire Knight", "Oracle Saint"
+    ];
+
+    const ABILITIES = [
+      { name: "Domain Expansion", desc: "+2 bonus damage when striking." },
+      { name: "Bankai Release", desc: "Lifesteals 1 HP for your Hero on hit." },
+      { name: "Astral Barrier", desc: "Enters battle with +2 shield HP." },
+      { name: "Meteor Strike", desc: "Deals 1 splash damage to enemy Hero." },
+      { name: "Zenith Slash", desc: "Ignores enemy defense reductions." },
+      { name: "Soul Resonance", desc: "Boosts lane attack power." }
+    ];
+
+    const MUTATIONS = [
+      { name: "Burning", icon: "🔥", color: "text-orange-400", desc: "Inflicts Burn: target takes 1 damage per turn for 2 turns after being hit." },
+      { name: "Frostbitten", icon: "❄️", color: "text-cyan-300", desc: "Chills target on hit, reducing enemy ATK by 1." },
+      { name: "Overcharged", icon: "⚡", color: "text-yellow-300", desc: "Zaps enemy Hero directly for 1 bonus damage on attack." },
+      { name: "Abyssal", icon: "🔮", color: "text-purple-400", desc: "Drains 1 HP to heal your Hero on every attack." },
+      { name: "Radiant", icon: "✨", color: "text-amber-200", desc: "Enters combat with +2 bonus HP." },
+      { name: "Cursed", icon: "🩸", color: "text-pink-400", desc: "Dark surge: +2 ATK and +2 HP." }
+    ];
+
+    const APPRAISAL_TIERS = [
+      { grade: "C", label: "Polished", atk: 1, hp: 1, weight: 38 },
+      { grade: "B", label: "Fortified", atk: 0, hp: 3, weight: 27 },
+      { grade: "A", label: "Sharpened", atk: 2, hp: 0, weight: 19 },
+      { grade: "S", label: "Masterwork", atk: 2, hp: 2, weight: 11 },
+      { grade: "S+", label: "Godlike", atk: 4, hp: 4, weight: 5 }
+    ];
+
+    // Custom Multi-Layer SVG Anime Artwork
+    function generateAnimeCardArtSVG(card) {
+      const c1 = card.primaryColor || "#8b5cf6";
+      const c2 = card.secondaryColor || "#ec4899";
+      const seed = card.seed || 1;
+      const isSecret = card.rarity === "Secret";
+      const isMythic = card.rarity === "Mythic";
+      const isAdmin = card.rarity === "Admin";
+      const isXmas = card.isChristmas;
+
+      if (isAdmin) {
+        return `
+        <svg viewBox="0 0 200 160" class="w-full h-full object-cover">
+          <defs>
+            <radialGradient id="admG" cx="50%" cy="45%" r="58%">
+              <stop offset="0%" stop-color="#fde047" stop-opacity="0.95"/>
+              <stop offset="45%" stop-color="#e11d48" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#05040a" stop-opacity="1"/>
+            </radialGradient>
+          </defs>
+          <rect width="200" height="160" fill="url(#admG)"/>
+          <circle cx="100" cy="66" r="54" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <circle cx="100" cy="66" r="42" fill="none" stroke="#fb7185" stroke-width="2"/>
+          <path d="M56 72 L8 28 L35 80 L5 96 L56 96 Z" fill="#fda4af" opacity="0.9"/>
+          <path d="M144 72 L192 28 L165 80 L195 96 L144 96 Z" fill="#fda4af" opacity="0.9"/>
+          <path d="M64 160 L75 102 L100 92 L125 102 L136 160 Z" fill="#4c0519" stroke="#fde047" stroke-width="1.5"/>
+          <path d="M72 62 Q100 20 128 62 L134 98 L118 82 L100 90 L82 82 L66 98 Z" fill="#fff1f2"/>
+          <polygon points="82,42 90,22 100,36 110,22 118,42" fill="#fbbf24" stroke="#fff" stroke-width="1"/>
+          <path d="M84 56 Q100 84 116 56 Z" fill="#ffe4e6"/>
+          <ellipse cx="93" cy="62" rx="3.5" ry="2.2" fill="#e11d48"/>
+          <ellipse cx="107" cy="62" rx="3.5" ry="2.2" fill="#e11d48"/>
+          <circle cx="93" cy="61.5" r="1" fill="#fff"/>
+          <circle cx="107" cy="61.5" r="1" fill="#fff"/>
+          <rect x="150" y="18" width="4" height="128" rx="2" fill="#fef08a"/>
+          <rect x="140" y="110" width="24" height="5" rx="2" fill="#f43f5e"/>
+        </svg>`;
+      }
+
+      if (isXmas) {
+        const coat = seed % 2 === 0 ? "#dc2626" : "#059669";
+        const hair = ["#fef08a", "#f8fafc", "#fda4af", "#93c5fd", "#c084fc"][seed % 5];
+        return `
+        <svg viewBox="0 0 200 160" class="w-full h-full object-cover">
+          <defs>
+            <linearGradient id="xmBg${seed}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#064e3b"/>
+              <stop offset="50%" stop-color="#7f1d1d"/>
+              <stop offset="100%" stop-color="#090714"/>
+            </linearGradient>
+          </defs>
+          <rect width="200" height="160" fill="url(#xmBg${seed})"/>
+          <circle cx="26" cy="26" r="2.5" fill="#fff" opacity="0.85"/>
+          <circle cx="172" cy="34" r="3" fill="#fff" opacity="0.8"/>
+          <circle cx="40" cy="112" r="2.2" fill="#fde047" opacity="0.9"/>
+          ${isSecret || isMythic ? `<circle cx="100" cy="74" r="54" fill="none" stroke="#fde047" stroke-width="1.5" stroke-dasharray="4 3"/>` : ''}
+          <path d="M58 160 L72 102 L128 102 L142 160 Z" fill="${coat}"/>
+          <path d="M72 102 Q100 116 128 102 L132 114 Q100 126 68 114 Z" fill="#f8fafc"/>
+          <path d="M72 68 Q100 32 128 68 L135 104 L118 90 L82 90 L65 104 Z" fill="${hair}"/>
+          <path d="M83 62 Q100 88 117 62 Z" fill="#ffedd5"/>
+          <ellipse cx="93" cy="68" rx="3.2" ry="2.4" fill="#059669"/>
+          <ellipse cx="107" cy="68" rx="3.2" ry="2.4" fill="#059669"/>
+          <circle cx="93" cy="67.5" r="1" fill="#fff"/>
+          <circle cx="107" cy="67.5" r="1" fill="#fff"/>
+          <path d="M76 52 Q100 15 135 45 L122 54 Z" fill="${coat}"/>
+          <rect x="74" y="48" width="52" height="8" rx="4" fill="#ffffff"/>
+          <circle cx="137" cy="46" r="6" fill="#ffffff"/>
+        </svg>`;
+      }
+
+      const hairColors = ["#f43f5e", "#38bdf8", "#fbbf24", "#c084fc", "#f8fafc", "#34d399", "#fb923c"];
+      const hair = hairColors[seed % hairColors.length];
+      const eye = hairColors[(seed + 3) % hairColors.length];
+
+      return `
+      <svg viewBox="0 0 200 160" class="w-full h-full object-cover">
+        <defs>
+          <radialGradient id="cGrad${card.id}" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stop-color="${c1}" stop-opacity="0.8"/>
+            <stop offset="65%" stop-color="${c2}" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#070510" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="200" height="160" fill="url(#cGrad${card.id})"/>
+
+        ${isSecret ? `
+          <circle cx="100" cy="76" r="56" fill="none" stroke="#fde047" stroke-width="1.6" stroke-dasharray="5 3"/>
+          <polygon points="100,14 154,108 46,108" fill="none" stroke="#f472b6" stroke-width="1.2" opacity="0.9"/>
+          <polygon points="100,138 154,44 46,44" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+          <path d="M62 82 L14 42 L42 92 L16 112 L62 104 Z" fill="#fef08a" opacity="0.8"/>
+          <path d="M138 82 L186 42 L158 92 L184 112 L138 104 Z" fill="#fef08a" opacity="0.8"/>
+        ` : isMythic ? `
+          <circle cx="100" cy="76" r="48" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="8 4"/>
+          <path d="M68 85 L24 54 L54 102 Z" fill="${c1}" opacity="0.75"/>
+          <path d="M132 85 L176 54 L146 102 Z" fill="${c1}" opacity="0.75"/>
+        ` : `
+          <circle cx="100" cy="78" r="40" fill="${c1}" opacity="0.2"/>
+        `}
+
+        <path d="M60 160 L74 102 L100 94 L126 102 L140 160 Z" fill="#181530" stroke="${c1}" stroke-width="1.5"/>
+        <path d="M86 98 L100 125 L114 98" fill="none" stroke="#fbbf24" stroke-width="2"/>
+        <path d="M68 68 Q100 24 132 68 L138 112 L120 92 L80 92 L62 112 Z" fill="${hair}"/>
+        <path d="M83 60 Q100 88 117 60 Z" fill="#ffe4d6"/>
+        <ellipse cx="92" cy="67" rx="3.4" ry="2.5" fill="${eye}"/>
+        <ellipse cx="108" cy="67" rx="3.4" ry="2.5" fill="${eye}"/>
+        <circle cx="92" cy="66.2" r="1.1" fill="#ffffff"/>
+        <circle cx="108" cy="66.2" r="1.1" fill="#ffffff"/>
+        <path d="M78 56 L88 66 L96 54 L103 66 L112 54 L122 65 Q105 38 78 56 Z" fill="${hair}"/>
+        ${seed % 2 === 0 ? `
+          <line x1="150" y1="24" x2="132" y2="148" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="150" cy="24" r="5" fill="${c1}"/>
+        ` : `
+          <circle cx="152" cy="88" r="11" fill="${c1}" opacity="0.88"/>
+          <circle cx="152" cy="88" r="5.5" fill="#ffffff"/>
+        `}
+      </svg>`;
+    }
+
+    const ALL_PACKS = [];
+    const CARD_DB = {};
+
+    function buildMasterCatalog() {
+      // 1. 20 Anime Universe Packs (50 cards each = 1,000 cards)
+      ANIME_UNIVERSES.forEach((uni, uIdx) => {
+        const cardIds = [];
+        for (let i = 1; i <= 50; i++) {
+          let rarity = "Common";
+          let hp = 4, atk = 2;
+
+          if (i <= 2) {
+            rarity = "Secret";
+            hp = 13 + (i % 3);
+            atk = 10 + (i % 3);
+          } else if (i <= 9) {
+            rarity = "Mythic";
+            hp = 10 + (i % 3);
+            atk = 8 + (i % 2);
+          } else if (i <= 19) {
+            rarity = "Legendary";
+            hp = 8 + (i % 3);
+            atk = 6 + (i % 2);
+          } else if (i <= 30) {
+            rarity = "Epic";
+            hp = 6 + (i % 2);
+            atk = 5;
+          } else if (i <= 40) {
+            rarity = "Rare";
+            hp = 5;
+            atk = 3 + (i % 2);
+          } else {
+            rarity = "Common";
+            hp = 4;
+            atk = 2;
+          }
+
+          const hero = uni.names[i % uni.names.length];
+          const epithet = EPITHETS[(i + uIdx) % EPITHETS.length];
+          const ab = ABILITIES[(i * 2 + uIdx) % ABILITIES.length];
+          const cid = `PACK${uni.id}-${String(i).padStart(3, '0')}`;
+
+          CARD_DB[cid] = {
+            id: cid,
+            packId: `pack_${uni.id}`,
+            packName: uni.name,
+            universe: uni.universe,
+            name: `${hero}, ${epithet}`,
+            rarity,
+            hp,
+            atk,
+            skillName: ab.name,
+            skillDesc: ab.desc,
+            primaryColor: uni.color,
+            secondaryColor: "#1e1b4b",
+            seed: uIdx * 100 + i,
+            isChristmas: false
+          };
+          cardIds.push(cid);
+        }
+
+        ALL_PACKS.push({
+          id: `pack_${uni.id}`,
+          code: uni.code,
+          name: uni.name,
+          subtitle: `${uni.universe} • 50 Cards (2+ Secrets, 7 Mythics, 10 Legendaries)`,
+          cost: 300,
+          icon: uni.icon,
+          color: uni.color,
+          isChristmas: false,
+          cards: cardIds
+        });
+      });
+
+      // 2. Christmas Multiverse Pack (30 Anime Christmas Cards, 1000 Gold)
+      const XMAS_LIST = [
+        { name: "Seraphina, Crimson Saint of Noel", rarity: "Secret", hp: 15, atk: 12 },
+        { name: "Aurora, Frost Empress of Silent Night", rarity: "Secret", hp: 14, atk: 13 },
+        { name: "Santa Clauseia, Astral Gift-Bringer", rarity: "Mythic", hp: 12, atk: 9 },
+        { name: "Rudolf-09, Crimson Reindeer Valkyrie", rarity: "Mythic", hp: 11, atk: 10 },
+        { name: "Krampus, Shadow Demon of Yuletide", rarity: "Mythic", hp: 12, atk: 9 },
+        { name: "Noelle, Starlight Carol Archmage", rarity: "Mythic", hp: 10, atk: 10 },
+        { name: "Holly, Frost-Elf Blade Dancer", rarity: "Mythic", hp: 11, atk: 9 },
+        { name: "Tiamat, Winter Solstice Dragon", rarity: "Legendary", hp: 9, atk: 7 },
+        { name: "Mistletoe, Sugarplum Shinobi", rarity: "Legendary", hp: 8, atk: 8 },
+        { name: "Nutcracker Mecha Overlord", rarity: "Legendary", hp: 10, atk: 6 },
+        { name: "Snowdrop, North Pole Oracle", rarity: "Legendary", hp: 8, atk: 7 },
+        { name: "Peppermint, Candycane Lancer", rarity: "Legendary", hp: 9, atk: 7 },
+        { name: "Tsubaki, Yuletide Shrine Maiden", rarity: "Legendary", hp: 8, atk: 7 },
+        { name: "Gingerbread Titan Golem", rarity: "Epic", hp: 8, atk: 5 },
+        { name: "Dasher, Sleigh-Rider Ninja", rarity: "Epic", hp: 6, atk: 6 },
+        { name: "Glace, Snowglobe Alchemist", rarity: "Epic", hp: 7, atk: 5 },
+        { name: "Bethlehem Bell Paladin", rarity: "Epic", hp: 7, atk: 5 },
+        { name: "Vixen, Icicle Assassin", rarity: "Epic", hp: 6, atk: 6 },
+        { name: "Pine, Evergreen Druid", rarity: "Rare", hp: 6, atk: 4 },
+        { name: "Marshmallow, Cocoa Mage", rarity: "Rare", hp: 5, atk: 4 },
+        { name: "Ribbons, Tinsel Weaver", rarity: "Rare", hp: 5, atk: 4 },
+        { name: "Fenrir, Frostbite Wolf", rarity: "Rare", hp: 6, atk: 4 },
+        { name: "Jack, Chimney Phantom", rarity: "Rare", hp: 5, atk: 4 },
+        { name: "Yuki, Snowman Samurai", rarity: "Common", hp: 5, atk: 3 },
+        { name: "Pip, Toymaker Apprentice", rarity: "Common", hp: 4, atk: 3 },
+        { name: "Flicker, Lantern Elf", rarity: "Common", hp: 4, atk: 3 },
+        { name: "Comet, Reindeer Scout", rarity: "Common", hp: 5, atk: 2 },
+        { name: "Twinkle, Star-Topper Fairy", rarity: "Common", hp: 4, atk: 3 },
+        { name: "Flurry, Winter Spirit", rarity: "Common", hp: 4, atk: 2 },
+        { name: "Kitsune, Festive Fox", rarity: "Common", hp: 4, atk: 3 }
+      ];
+
+      const xmasIds = [];
+      XMAS_LIST.forEach((xc, idx) => {
+        const cid = `XMAS-${String(idx + 1).padStart(3, '0')}`;
+        const ab = ABILITIES[idx % ABILITIES.length];
+        CARD_DB[cid] = {
+          id: cid,
+          packId: "pack_christmas",
+          packName: "Christmas Multiverse Pack",
+          universe: "Winter Solstice",
+          name: xc.name,
+          rarity: xc.rarity,
+          hp: xc.hp,
+          atk: xc.atk,
+          skillName: ab.name,
+          skillDesc: ab.desc,
+          primaryColor: "#dc2626",
+          secondaryColor: "#059669",
+          seed: 8800 + idx,
+          isChristmas: true
+        };
+        xmasIds.push(cid);
+      });
+
+      ALL_PACKS.unshift({
+        id: "pack_christmas",
+        code: "XMAS-25",
+        name: "CHRISTMAS MULTIVERSE PACK",
+        subtitle: "Festive 30-card anime pack (Secrets, Mythics & Legendaries).",
+        cost: 1000,
+        icon: "🎄",
+        color: "#10b981",
+        isChristmas: true,
+        cards: xmasIds
+      });
+
+      // 3. Exclusive Developer Admin Card (20 HP / 15 ATK)
+      CARD_DB["ADMIN-001"] = {
+        id: "ADMIN-001",
+        packId: "dev_vault",
+        packName: "Developer Root Vault",
+        universe: "Architect",
+        name: "Chronos Sovereign [ADMIN]",
+        rarity: "Admin",
+        hp: 20,
+        atk: 15,
+        skillName: "Root Override",
+        skillDesc: "15 Cosmic ATK & heals your Hero for 3 HP every turn.",
+        primaryColor: "#f43f5e",
+        secondaryColor: "#fbbf24",
+        seed: 77777,
+        isChristmas: false
+      };
+
+      // 4. Exclusive Unreleased Pack ("Eclipse Vault [UNRELEASED]")
+      const UNRELEASED_CARDS = [
+        { name: "Azathoth, Outer Eclipse Sovereign", rarity: "Secret", hp: 17, atk: 14, c1: "#9333ea", c2: "#f43f5e" },
+        { name: "Eternia, Goddess of Shattered Timelines", rarity: "Secret", hp: 16, atk: 15, c1: "#ec4899", c2: "#38bdf8" },
+        { name: "Omega Bahamut, Genesis Star-Eater", rarity: "Secret", hp: 18, atk: 13, c1: "#f59e0b", c2: "#7c3aed" },
+        { name: "Nyx-Zero, Singularity Valkyrie", rarity: "Mythic", hp: 14, atk: 11, c1: "#06b6d4", c2: "#4f46e5" },
+        { name: "Veldris, Abyssal Crown Monarch", rarity: "Mythic", hp: 13, atk: 12, c1: "#e11d48", c2: "#1e1b4b" },
+        { name: "Solstice Seraphim Aurelia EX", rarity: "Mythic", hp: 14, atk: 10, c1: "#fbbf24", c2: "#be123c" },
+        { name: "Kurogane, Seventh Heaven Sword-Saint", rarity: "Mythic", hp: 12, atk: 12, c1: "#a855f7", c2: "#0f172a" },
+        { name: "Astral Arbiter Celestine", rarity: "Legendary", hp: 11, atk: 9, c1: "#6366f1", c2: "#1e1b4b" },
+        { name: "Crimson Eclipse Shogunate", rarity: "Legendary", hp: 10, atk: 9, c1: "#dc2626", c2: "#18181b" },
+        { name: "Nebula Phantom Kaito", rarity: "Legendary", hp: 9, atk: 10, c1: "#38bdf8", c2: "#1e293b" },
+        { name: "Starfall Paladin Lancelot", rarity: "Legendary", hp: 11, atk: 8, c1: "#eab308", c2: "#451a03" }
+      ];
+
+      const unrelIds = [];
+      UNRELEASED_CARDS.forEach((uc, idx) => {
+        const cid = `UNREL-${String(idx + 1).padStart(3, '0')}`;
+        const ab = ABILITIES[idx % ABILITIES.length];
+        CARD_DB[cid] = {
+          id: cid,
+          packId: "unreleased",
+          packName: "Eclipse Vault [UNRELEASED]",
+          universe: "Unreleased",
+          name: uc.name,
+          rarity: uc.rarity,
+          hp: uc.hp,
+          atk: uc.atk,
+          skillName: ab.name,
+          skillDesc: ab.desc,
+          primaryColor: uc.c1,
+          secondaryColor: uc.c2,
+          seed: 55000 + idx * 19,
+          isChristmas: false
+        };
+        unrelIds.push(cid);
+      });
+
+      ALL_PACKS.push({
+        id: "unreleased",
+        code: "UNREL-00",
+        name: "ECLIPSE VAULT [UNRELEASED]",
+        subtitle: "DEV VAULT • 100% Legendary, Mythic & Secret Cards ONLY",
+        cost: 0,
+        icon: "🌌",
+        color: "#a855f7",
+        isChristmas: false,
+        isUnreleased: true,
+        cards: unrelIds
+      });
+    }
+    buildMasterCatalog();
+
+    // =========================================================================
+    // D. STATE & INSTANCE STAT CALCULATIONS
+    // =========================================================================
+    const state = {
+      user: null,
+      authTab: 'login',
+      selectedAppraisalUid: null,
+      combat: null,
+      autoFightTimer: null
+    };
+
+    function makeCardInstance(cardId, mutation = null, appraisal = null) {
+      const base = CARD_DB[cardId] || CARD_DB["PACK1-010"];
+      return {
+        uid: "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 7),
+        cardId: base.id,
+        mutation,
+        appraisal
+      };
+    }
+
+    function getCardStats(inst) {
+      const base = CARD_DB[inst.cardId] || CARD_DB["PACK1-010"];
+      let hp = base.hp;
+      let atk = base.atk;
+
+      if (inst.mutation === "Radiant") hp += 2;
+      if (inst.mutation === "Cursed") { hp += 2; atk += 2; }
+
+      if (inst.appraisal) {
+        const tier = APPRAISAL_TIERS.find(t => t.grade === inst.appraisal);
+        if (tier) {
+          hp += tier.hp;
+          atk += tier.atk;
+        }
+      }
+      return { ...base, uid: inst.uid, mutation: inst.mutation, appraisal: inst.appraisal, finalHp: hp, finalAtk: atk };
+    }
+
+    // =========================================================================
+    // E. AUTHENTICATION FLOW (Login, Register, Guest)
+    // =========================================================================
+    window.switchAuthTab = function(mode) {
+      state.authTab = mode;
+      const loginBtn = document.getElementById('tabLoginBtn');
+      const regBtn = document.getElementById('tabRegisterBtn');
+      const subBtn = document.getElementById('authSubmitBtn');
+      document.getElementById('authErrorBox').classList.add('hidden');
+
+      if (mode === 'login') {
+        loginBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-bold text-white btn-magenta-purple shadow";
+        regBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+        subBtn.textContent = "Login";
+      } else {
+        regBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-bold text-white btn-magenta-purple shadow";
+        loginBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+        subBtn.textContent = "Create Account";
+      }
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const username = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const errBox = document.getElementById('authErrorBox');
+      errBox.classList.add('hidden');
+
+      if (state.authTab === 'login') {
+        const acc = await loadAccount(username);
+        if (!acc) {
+          errBox.textContent = "Account not found. Switch to Register to create one!";
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (acc.banned) {
+          errBox.textContent = "This account has been permanently banned by an Administrator.";
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (acc.password !== password) {
+          errBox.textContent = "Incorrect password.";
+          errBox.classList.remove('hidden');
+          return;
+        }
+        enterGame(acc);
+      } else {
+        const exists = await loadAccount(username);
+        if (exists) {
+          errBox.textContent = "That Summoner username is already taken!";
+          errBox.classList.remove('hidden');
+          return;
+        }
+        const newUser = createFreshProfile(username, password, false);
+        await saveAccount(newUser);
+        showToast(`Welcome to Aetherforge, ${username}!`, "success");
+        enterGame(newUser);
+      }
+    };
+
+    window.loginAsGuest = function() {
+      const guestUser = createFreshProfile("Guest_" + Math.floor(1000 + Math.random() * 9000), "", true);
+      enterGame(guestUser);
+      showToast("Playing as Guest. Register an account to save across devices!", "info");
+    };
+
+    function createFreshProfile(username, password, isGuest) {
+      const starter = [
+        makeCardInstance("PACK1-015"),
+        makeCardInstance("PACK2-016"),
+        makeCardInstance("PACK3-021"),
+        makeCardInstance("PACK4-024"),
+        makeCardInstance("PACK5-025"),
+        makeCardInstance("XMAS-019")
+      ];
+      return {
+        username,
+        password,
+        isDev: false,
+        isAdmin: false,
+        isGuest,
+        banned: false,
+        gold: 1638,
+        serums: 2,
+        serumPullsLeft: 0,
+        crystals: 1,
+        trophies: 100,
+        title: "Rookie",
+        favoriteCardUid: null,
+        xp: 0,
+        premiumPass: false,
+        bpFreeClaimed: [],
+        bpPremClaimed: [],
+        adventClaimed: [],
+        npcCleared: [],
+        storyChapter: 1,
+        towerFloor: 1,
+        towerBest: 1,
+        towerBuffs: { atk: 0, hp: 0 },
+        questStats: { wins: 0, packs: 0, appraisals: 0, claimed: [] },
+        inventoryPacks: [
+          { packId: "pack_1", source: "STARTER GIFT" }
+        ],
+        deck: starter.map(c => c.uid),
+        binder: starter
+      };
+    }
+
+    function enterGame(userObj) {
+      state.user = userObj;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      refreshAllUI();
+      switchTab('arena');
+    }
+
+    window.logoutUser = function() {
+      if (state.autoFightTimer) clearInterval(state.autoFightTimer);
+      state.user = null;
+      state.combat = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('authPassword').value = "";
+    };
+
+    // =========================================================================
+    // F. GLOBAL UI REFRESH & TAB SWITCHER
+    // =========================================================================
+    function refreshAllUI() {
+      const u = state.user;
+      if (!u) return;
+
+      document.getElementById('headerUsername').textContent = u.username;
+      document.getElementById('mobileUserLabel').textContent = u.username;
+      document.getElementById('headerGold').textContent = u.isAdmin ? "∞ (" + u.gold.toLocaleString() + ")" : u.gold.toLocaleString();
+      document.getElementById('headerDeckCount').textContent = (u.deck || []).length;
+      document.getElementById('headerSerums').textContent = u.serums || 0;
+      document.getElementById('headerCrystals').textContent = u.crystals || 0;
+      document.getElementById('navInventoryBadge').textContent = (u.inventoryPacks || []).length;
+      document.getElementById('shopInvCount').textContent = (u.inventoryPacks || []).length;
+
+      const uniqueIds = new Set((u.binder || []).map(c => c.cardId));
+      document.getElementById('navBinderCount').textContent = uniqueIds.size;
+
+      const odds = getMutationChance();
+      document.getElementById('headerMutOdds').textContent = Math.round(odds * 100) + "%" + (u.serumPullsLeft > 0 ? ` [${u.serumPullsLeft}]` : "");
+
+      const cmdBtn = document.getElementById('navCommandsBtn');
+      const roleBadge = document.getElementById('headerRoleBadge');
+      if (u.isDev || u.isAdmin) {
+        cmdBtn.classList.remove('hidden');
+        roleBadge.classList.remove('hidden');
+        roleBadge.textContent = u.isDev ? "DEVELOPER" : "ADMIN";
+        document.getElementById('adminOperatorLabel').textContent = u.username;
+      } else {
+        cmdBtn.classList.add('hidden');
+        roleBadge.classList.add('hidden');
+      }
+    }
+
+    window.switchTab = function(tab) {
+      if (tab === 'commands' && !(state.user?.isDev || state.user?.isAdmin)) return;
+
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          if (tab === 'commands') {
+            btn.className = "nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-black flex flex-col items-center min-w-[74px] bg-gradient-to-r from-rose-600 to-amber-500 text-white border border-amber-200 shadow-md";
+          } else {
+            btn.className = "nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[68px] btn-magenta-purple text-white shadow";
+          }
+        } else if (btn.dataset.tab !== 'commands') {
+          btn.className = "nav-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold flex flex-col items-center min-w-[68px] text-slate-300 hover:bg-white/5";
+        }
+      });
+
+      if (tab === 'arena') renderNPCArena();
+      if (tab === 'shop') renderAnimeShop();
+      if (tab === 'inventory') renderInventoryVault();
+      if (tab === 'binder') renderBinder();
+      if (tab === 'pvp') renderPvPRoster();
+      if (tab === 'story') renderStoryMode();
+      if (tab === 'advent') renderAdventCalendar();
+      if (tab === 'appraisal') renderAppraisalLab();
+      if (tab === 'quests') renderDailyQuests();
+      if (tab === 'tower') renderInfiniteTower();
+      if (tab === 'pass') renderBattlePass();
+      if (tab === 'profile') renderProfile();
+    };
+
+    // =========================================================================
+    // G. MUTATION RAIN & MUTATION SERUMS
+    // =========================================================================
+    function setMutationRainActive(active) {
+      globalServerEvents.mutationRain = active;
+      const banner = document.getElementById('mutationRainBanner');
+      const container = document.getElementById('mutationRainContainer');
+
+      if (active) {
+        banner.classList.remove('hidden');
+        container.classList.remove('hidden');
+        if (container.children.length === 0) {
+          for (let i = 0; i < 34; i++) {
+            const drop = document.createElement('div');
+            drop.className = 'rain-drop';
+            drop.style.left = Math.random() * 100 + 'vw';
+            drop.style.animationDuration = (1.1 + Math.random() * 1.4) + 's';
+            drop.style.animationDelay = (Math.random() * 2) + 's';
+            container.appendChild(drop);
+          }
+        }
+      } else {
+        banner.classList.add('hidden');
+        container.classList.add('hidden');
+      }
+      refreshAllUI();
+    }
+
+    function getMutationChance() {
+      let rate = globalServerEvents.mutationRain ? 0.30 : 0.05;
+      if (state.user && state.user.serumPullsLeft > 0) {
+        rate = Math.min(0.65, rate + 0.15);
+      }
+      return rate;
+    }
+
+    window.drinkMutationSerum = async function() {
+      const u = state.user;
+      if (!u) return;
+      if ((u.serums || 0) <= 0) {
+        showToast("No Mutation Serums left! Claim more from the Battle Pass or Advent Calendar.", "error");
+        return;
+      }
+      u.serums -= 1;
+      u.serumPullsLeft = (u.serumPullsLeft || 0) + 5;
+      await saveAccount(u);
+      refreshAllUI();
+      if (!document.getElementById('tab-inventory').classList.contains('hidden')) renderInventoryVault();
+      showToast("🧬 Mutation Serum activated! +15% Mutation odds for your next 5 card pulls!", "success");
+    };
+
+    // =========================================================================
+    // H. CARD VISUAL COMPONENT
+    // =========================================================================
+    function renderCardHTML(inst, opts = {}) {
+      const c = getCardStats(inst);
+      const isDeck = (state.user?.deck || []).includes(c.uid);
+      const mutObj = c.mutation ? MUTATIONS.find(m => m.name === c.mutation) : null;
+      const isHolo = ["Legendary", "Mythic", "Secret", "Admin"].includes(c.rarity);
+
+      return `
+        <div onclick="${opts.onClick || `openCardDetail('${c.uid}')`}"
+             style="${opts.animDelay ? `animation-delay: ${opts.animDelay}ms;` : ''}"
+             class="tcg-card rounded-xl p-2 flex flex-col justify-between cursor-pointer rarity-${c.rarity} ${c.mutation ? 'mut-' + c.mutation : ''} ${opts.extraClass || ''}">
+          ${isHolo ? `<div class="absolute inset-0 holo-foil z-10"></div>` : ''}
+
+          <div class="flex items-center justify-between gap-1 mb-1 relative z-20">
+            <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-black/75 text-white">${c.rarity}</span>
+            ${c.appraisal ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">[${c.appraisal}]</span>` : ''}
+            ${isDeck && !opts.hideDeckTag ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950">DECK</span>` : ''}
+          </div>
+
+          <div class="w-full h-24 sm:h-28 rounded-lg overflow-hidden border border-white/20 bg-black relative z-20">
+            ${generateAnimeCardArtSVG(c)}
+            ${mutObj ? `
+              <div class="absolute bottom-1 left-1 right-1 bg-black/85 px-1.5 py-0.5 rounded text-[9px] font-bold ${mutObj.color} flex items-center justify-center gap-1 border border-white/10">
+                <span>${mutObj.icon}</span><span>${mutObj.name}</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="mt-1.5 relative z-20">
+            <div class="font-display font-bold text-[11px] text-white truncate" title="${c.name}">${c.name}</div>
+            <div class="text-[9px] text-fuchsia-300 truncate">✦ ${c.skillName}</div>
+          </div>
+
+          <div class="mt-1.5 pt-1 border-t border-white/15 flex items-center justify-between text-xs font-tech font-extrabold relative z-20">
+            <span class="text-rose-400">⚔️ ${c.finalAtk}</span>
+            <span class="text-emerald-400">❤️ ${c.finalHp}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openCardDetail = function(uid) {
+      const inst = (state.user?.binder || []).find(c => c.uid === uid);
+      if (!inst) return;
+      const c = getCardStats(inst);
+      const mutObj = c.mutation ? MUTATIONS.find(m => m.name === c.mutation) : null;
+      const inDeck = (state.user.deck || []).includes(uid);
+
+      document.getElementById('cardDetailBody').innerHTML = `
+        <div class="rounded-xl p-4 rarity-${c.rarity} mb-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="px-2 py-0.5 rounded bg-black/75 text-xs font-black uppercase text-white">${c.rarity} • ${c.universe}</span>
+            ${c.appraisal ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-xs font-black">Grade ${c.appraisal}</span>` : ''}
+          </div>
+          <div class="w-full h-44 rounded-xl overflow-hidden border border-white/20 mb-3">
+            ${generateAnimeCardArtSVG(c)}
+          </div>
+          <h3 class="font-display text-lg font-extrabold text-white">${c.name}</h3>
+          <p class="text-xs text-slate-300">${c.packName}</p>
+          <div class="grid grid-cols-2 gap-2 my-3 bg-black/60 p-2.5 rounded-xl font-tech font-extrabold text-base">
+            <div class="text-rose-400 text-center">⚔️ ATK: ${c.finalAtk}</div>
+            <div class="text-emerald-400 text-center">❤️ HP: ${c.finalHp}</div>
+          </div>
+          <div class="bg-black/60 p-2.5 rounded-xl text-xs space-y-1">
+            <div class="text-cyan-300 font-bold">Ability: ${c.skillName}</div>
+            <div class="text-slate-300">${c.skillDesc}</div>
+            ${mutObj ? `<div class="pt-1 border-t border-white/10 ${mutObj.color} font-semibold">${mutObj.icon} ${mutObj.name}: ${mutObj.desc}</div>` : ''}
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="toggleDeckCard('${uid}'); closeCardDetailModal();" class="flex-1 py-2.5 rounded-xl ${inDeck ? 'bg-rose-600' : 'btn-magenta-purple'} text-white font-bold text-xs">
+            ${inDeck ? 'Remove from Deck' : 'Add to 12-Card Deck'}
+          </button>
+          <button onclick="closeCardDetailModal()" class="px-4 py-2.5 rounded-xl bg-white/10 text-slate-200 text-xs font-bold">Close</button>
+        </div>
+      `;
+      document.getElementById('cardDetailModal').classList.remove('hidden');
+    };
+
+    window.closeCardDetailModal = function() {
+      document.getElementById('cardDetailModal').classList.add('hidden');
+    };
+
+    // =========================================================================
+    // I. NPC ARENA
+    // =========================================================================
+    const NPC_RIVALS = [
+      { tier: 1, diff: "EASY", name: "TANJIRO & NEZUKO, KAMADO SIBLINGS", sub: "TIER 1 • DEMON SLAYER", quote: "No matter how many times we fall, our bond will never break!", bounty: 65, packId: "pack_2", scale: 0.75, icon: "🔥" },
+      { tier: 2, diff: "EASY", name: "NARUTO & SASUKE, GENIN RIVALS", sub: "TIER 2 • HIDDEN LEAF", quote: "Believe it! I'm going to surpass every Hokage before me!", bounty: 80, packId: "pack_5", scale: 0.85, icon: "🌀" },
+      { tier: 3, diff: "NORMAL", name: "LUFFY & ZORO, EAST BLUE DUO", sub: "TIER 3 • GRAND LINE", quote: "I'm gonna be King of the Pirates — and he's the world's greatest swordsman!", bounty: 95, packId: "pack_10", scale: 0.95, icon: "🏴‍☠️" },
+      { tier: 4, diff: "NORMAL", name: "KIRITO & ASUNA, FLOOR CLEARING DUO", sub: "TIER 4 • AINCRAD", quote: "Our blades move faster than the system itself!", bounty: 110, packId: "pack_11", scale: 1.0, icon: "⚔️" },
+      { tier: 5, diff: "VETERAN", name: "BYAKUYA & RENJI, SOUL CAPTAINS", sub: "TIER 5 • SOUL SOCIETY", quote: "Scatter, Senbonzakura... Witness true Bankai pressure.", bounty: 130, packId: "pack_1", scale: 1.08, icon: "🌸" },
+      { tier: 6, diff: "VETERAN", name: "RENGOKU & TENGEN, HASHIRA VANGUARD", sub: "TIER 6 • DEMON CORPS", quote: "Set your heart ablaze! Show us your resolve!", bounty: 150, packId: "pack_2", scale: 1.15, icon: "💥" },
+      { tier: 7, diff: "ELITE", name: "GOJO & SUKUNA, DOMAIN SOVEREIGNS", sub: "TIER 7 • JUJUTSU REALM", quote: "Throughout Heaven and Earth, I alone am the Honored One.", bounty: 175, packId: "pack_3", scale: 1.22, icon: "👁️" },
+      { tier: 8, diff: "ELITE", name: "GOKU & VEGETA, ULTRA SAIYANS", sub: "TIER 8 • DRAGON SPHERE", quote: "Let's see how far your Multiverse deck can push Ultra Instinct!", bounty: 200, packId: "pack_4", scale: 1.3, icon: "⚡" },
+      { tier: 9, diff: "HARD", name: "GON & KILLUA, HUNTER DUO", sub: "TIER 9 • HUNTER EXAM", quote: "We will show you what true friendship and Nen can do!", bounty: 225, packId: "pack_6", scale: 1.38, icon: "🎯" },
+      { tier: 10, diff: "HARD", name: "ASTA & YUNO, MAGIC KNIGHTS", sub: "TIER 10 • CLOVER KINGDOM", quote: "Anti-magic and wind magic — which path will you choose?", bounty: 250, packId: "pack_7", scale: 1.45, icon: "🍀" },
+      { tier: 11, diff: "EXPERT", name: "DEKU & BAKUGO, PLUS ULTRA", sub: "TIER 11 • QUIRK ACADEMY", quote: "Plus Ultra! Show us your full power!", bounty: 275, packId: "pack_8", scale: 1.52, icon: "💥" },
+      { tier: 12, diff: "EXPERT", name: "LEVI & EREN, SURVEY CORPS", sub: "TIER 12 • TITAN HUNTERS", quote: "Devote your heart! The titans will not wait!", bounty: 300, packId: "pack_9", scale: 1.6, icon: "🛡️" }
+    ];
+
+    function renderNPCArena() {
+      const u = state.user;
+      if (!u) return;
+      const cleared = u.npcCleared || [];
+      document.getElementById('npcClearedCount').textContent = cleared.length;
+
+      const grid = document.getElementById('npcArenaGrid');
+      grid.innerHTML = NPC_RIVALS.map(r => {
+        const isFirstCleared = cleared.includes(r.tier);
+        const packObj = ALL_PACKS.find(p => p.id === r.packId) || ALL_PACKS[1];
+
+        return `
+          <div class="af-panel rounded-2xl p-4 flex flex-col justify-between border border-white/10 hover:border-fuchsia-400/50 transition">
+            <div>
+              <div class="flex items-center justify-between text-[10px] font-bold mb-2">
+                <span class="px-2 py-0.5 rounded bg-white/10 text-slate-200">TIER ${r.tier} • ${r.diff}</span>
+                <span class="${isFirstCleared ? 'text-emerald-400' : 'text-cyan-300'}">${isFirstCleared ? '✓ Cleared' : '🎁 First Clear Bonus'}</span>
+              </div>
+
+              <div class="flex items-start gap-2.5 my-2">
+                <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center text-xl shrink-0">${r.icon}</div>
+                <div>
+                  <h3 class="font-display font-extrabold text-xs sm:text-sm text-white leading-snug">${r.name}</h3>
+                  <div class="text-[10px] text-slate-400 font-semibold mt-0.5">${r.sub}</div>
+                </div>
+              </div>
+
+              <div class="my-3 p-2.5 rounded-xl bg-[#0b0818] border border-white/5 text-[11px] italic text-slate-300">
+                "${r.quote}"
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#0b0818] border border-white/5 text-xs">
+                <span class="text-slate-400">Win Bounty:</span>
+                <span class="font-bold text-amber-300">+${r.bounty} 🪙</span>
+              </div>
+
+              <div class="text-center text-[11px] font-semibold ${isFirstCleared ? 'text-slate-500' : 'text-amber-200'}">
+                ${isFirstCleared ? 'First Clear Pack Claimed' : `🎁 1st Win: +1 ${packObj.name}`}
+              </div>
+
+              <button onclick="startBattle('npc', ${r.tier})" class="w-full py-2.5 rounded-xl btn-magenta-purple text-white font-bold text-xs shadow">
+                ⚔️ Challenge Rival
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // J. ANIME SHOP & INVENTORY VAULT
+    // =========================================================================
+    function renderAnimeShop() {
+      const xmasPack = ALL_PACKS.find(p => p.id === 'pack_christmas');
+      const vaultPack = ALL_PACKS.find(p => p.id === 'pack_20');
+
+      document.getElementById('specialPacksGrid').innerHTML = [xmasPack, vaultPack].map(p => `
+        <div class="af-panel rounded-2xl p-6 text-center border ${p.isChristmas ? 'border-amber-400/40' : 'border-purple-400/35'} flex flex-col items-center justify-between">
+          <div>
+            <div class="text-4xl mb-2">${p.icon}</div>
+            <h4 class="font-display text-lg font-extrabold text-white">${p.name}</h4>
+            <p class="text-xs text-slate-300 mt-1">${p.subtitle}</p>
+            <div class="mt-3 font-tech font-extrabold text-xl text-amber-300">${p.cost} 🪙</div>
+          </div>
+          <div class="w-full grid grid-cols-2 gap-2 mt-4">
+            <button onclick="buyPackToInventory('${p.id}', 1)" class="py-2.5 rounded-xl btn-gold-pink text-slate-950 font-black text-xs shadow">
+              Buy 1 Pack
+            </button>
+            <button onclick="buyPackToInventory('${p.id}', 5)" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs border border-white/15">
+              Buy 5x (${p.cost * 5} 🪙)
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const stdPacks = ALL_PACKS.filter(p => !p.isChristmas && !p.isUnreleased);
+      document.getElementById('standardPacksGrid').innerHTML = stdPacks.map(p => `
+        <div class="af-panel rounded-2xl p-4 flex flex-col justify-between border border-white/10 hover:border-fuchsia-400/45 transition">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">${p.icon}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-cyan-300">${p.code} • 50 Cards</span>
+            </div>
+            <h4 class="font-display font-extrabold text-sm text-white">${p.name}</h4>
+            <p class="text-[11px] text-slate-400 mt-1">${p.subtitle}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <span class="font-tech font-extrabold text-base text-amber-300">${p.cost} 🪙</span>
+            <div class="flex gap-1.5">
+              <button onclick="buyPackToInventory('${p.id}', 1)" class="px-3 py-1.5 rounded-lg btn-magenta-purple text-white font-bold text-xs">Buy 1</button>
+              <button onclick="buyPackToInventory('${p.id}', 5)" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">5x</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.buyPackToInventory = async function(packId, qty = 1) {
+      const u = state.user;
+      const pack = ALL_PACKS.find(p => p.id === packId);
+      if (!u || !pack) return;
+
+      const totalCost = pack.cost * qty;
+      if (!u.isAdmin && u.gold < totalCost) {
+        showToast(`Not enough Gold! Need ${totalCost} 🪙. Win battles in NPC Arena or Story Mode!`, "error");
+        return;
+      }
+
+      if (!u.isAdmin) u.gold -= totalCost;
+      u.inventoryPacks = u.inventoryPacks || [];
+      for (let i = 0; i < qty; i++) {
+        u.inventoryPacks.push({ packId: pack.id, source: "SHOP PURCHASE" });
+      }
+
+      await saveAccount(u);
+      refreshAllUI();
+      showToast(`🎒 Added ${qty}x ${pack.name} to your Inventory Vault!`, "success");
+    };
+
+    function renderInventoryVault() {
+      const u = state.user;
+      if (!u) return;
+      document.getElementById('invSerumBtnCount').textContent = u.serums || 0;
+
+      const grid = document.getElementById('inventoryPacksGrid');
+      const packs = u.inventoryPacks || [];
+
+      if (packs.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full af-panel rounded-2xl p-10 text-center space-y-3">
+            <div class="text-4xl">🎒</div>
+            <h3 class="font-display text-lg font-bold text-white">Your Inventory Vault is Empty</h3>
+            <p class="text-xs text-slate-400">Buy booster packs in the Anime Shop or win them in NPC Arena, Quests & Battle Pass!</p>
+            <button onclick="switchTab('shop')" class="px-5 py-2.5 rounded-xl btn-magenta-purple text-white font-bold text-xs">Visit Anime Shop</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = packs.map((item, idx) => {
+        const p = ALL_PACKS.find(x => x.id === item.packId) || ALL_PACKS[1];
+        const isUnrel = p.isUnreleased;
+        return `
+          <div class="af-panel rounded-2xl p-4 flex flex-col justify-between border ${isUnrel ? 'border-fuchsia-400 shadow-[0_0_25px_rgba(217,70,239,0.3)]' : 'border-amber-400/30'}">
+            <div>
+              <div class="flex items-center justify-between text-[10px] font-black uppercase mb-2">
+                <span class="${isUnrel ? 'text-fuchsia-300' : 'text-amber-300'}">${item.source || 'BOOSTER PACK'}</span>
+                <span class="text-slate-400">5 Cards</span>
+              </div>
+              <div class="text-3xl my-2 text-center">${p.icon}</div>
+              <h4 class="font-display font-extrabold text-sm text-white text-center">${p.name}</h4>
+              <p class="text-[11px] text-slate-400 text-center mt-1">${p.subtitle}</p>
+            </div>
+            <button onclick="openInventoryPack(${idx})" class="mt-4 w-full py-2.5 rounded-xl ${isUnrel ? 'btn-magenta-purple text-white' : 'btn-gold-pink text-slate-950'} font-black text-xs shadow">
+              ✨ OPEN PACK (5 CARDS)
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openInventoryPack = async function(invIndex) {
+      const u = state.user;
+      if (!u || !u.inventoryPacks || !u.inventoryPacks[invIndex]) return;
+
+      const entry = u.inventoryPacks.splice(invIndex, 1)[0];
+      const pack = ALL_PACKS.find(p => p.id === entry.packId) || ALL_PACKS[1];
+
+      const pulled = [];
+      for (let i = 0; i < 5; i++) {
+        const roll = Math.random();
+        let targetRarity = "Common";
+
+        if (pack.isUnreleased) {
+          if (roll < 0.18) targetRarity = "Secret";
+          else if (roll < 0.52) targetRarity = "Mythic";
+          else targetRarity = "Legendary";
+        } else {
+          if (roll < 0.03) targetRarity = "Secret";
+          else if (roll < 0.13) targetRarity = "Mythic";
+          else if (roll < 0.30) targetRarity = "Legendary";
+          else if (roll < 0.56) targetRarity = "Epic";
+          else if (roll < 0.82 || i === 0) targetRarity = "Rare";
+        }
+
+        const pool = pack.cards.map(id => CARD_DB[id]).filter(c => c && c.rarity === targetRarity);
+        const fallback = pack.cards.map(id => CARD_DB[id]);
+        const chosen = (pool.length ? pool : fallback)[Math.floor(Math.random() * (pool.length || fallback.length))];
+
+        let mut = null;
+        if (Math.random() < getMutationChance()) {
+          mut = MUTATIONS[Math.floor(Math.random() * MUTATIONS.length)].name;
+        }
+        if (u.serumPullsLeft > 0) u.serumPullsLeft -= 1;
+
+        const inst = makeCardInstance(chosen.id, mut, null);
+        u.binder.push(inst);
+        pulled.push(inst);
+      }
+
+      u.questStats = u.questStats || { wins: 0, packs: 0, appraisals: 0, claimed: [] };
+      u.questStats.packs += 1;
+      u.xp = (u.xp || 0) + 25;
+
+      await saveAccount(u);
+      refreshAllUI();
+      renderInventoryVault();
+
+      const rankMap = { Common: 1, Rare: 2, Epic: 3, Legendary: 4, Mythic: 5, Secret: 6, Admin: 7 };
+      let topRarity = "Common";
+      pulled.forEach(p => {
+        const r = CARD_DB[p.cardId]?.rarity || "Common";
+        if ((rankMap[r] || 0) > (rankMap[topRarity] || 0)) topRarity = r;
+      });
+
+      const flash = document.getElementById('cinematicFlashOverlay');
+      const callout = document.getElementById('pullRarityCallout');
+      const circle = document.getElementById('astralCircleSvg');
+
+      flash.className = "hidden fixed inset-0 pointer-events-none z-50";
+      circle.style.opacity = "0.25";
+
+      if (topRarity === "Secret" || topRarity === "Admin") {
+        callout.textContent = "🌌 COSMIC ANOMALY! SECRET ANIME CHAMPION SUMMONED! 🌌";
+        callout.className = "inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-2 bg-gradient-to-r from-fuchsia-600 via-amber-500 to-cyan-500 text-white shadow-lg animate-bounce";
+        flash.style.background = "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(236,72,153,0.75) 55%, rgba(56,189,248,0.6) 100%)";
+        flash.classList.remove('hidden');
+        flash.classList.add('flash-overlay');
+        circle.style.opacity = "0.7";
+      } else if (topRarity === "Mythic") {
+        callout.textContent = "🔥 DIMENSIONAL RIFT! MYTHIC HERO AWAKENED! 🔥";
+        callout.className = "inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-2 bg-gradient-to-r from-rose-600 to-purple-700 text-white shadow-lg";
+        flash.style.background = "radial-gradient(circle, rgba(251,113,133,0.85) 0%, rgba(126,34,206,0.5) 70%, transparent 100%)";
+        flash.classList.remove('hidden');
+        flash.classList.add('flash-overlay');
+        circle.style.opacity = "0.5";
+      } else if (topRarity === "Legendary") {
+        callout.textContent = "⭐ GOLDEN RADIANCE! LEGENDARY SUMMON! ⭐";
+        callout.className = "inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mb-2 bg-amber-500/30 border border-amber-300 text-amber-200";
+        flash.style.background = "radial-gradient(circle, rgba(253,224,71,0.75) 0%, transparent 75%)";
+        flash.classList.remove('hidden');
+        flash.classList.add('flash-overlay');
+      } else {
+        callout.textContent = "✦ MULTIVERSE SUMMONING COMPLETE ✦";
+        callout.className = "inline-block px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-2 bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200";
+      }
+
+      document.getElementById('revealModalPackTitle').textContent = `${pack.icon} ${pack.name}`;
+      document.getElementById('revealedCardsGrid').innerHTML = pulled.map((inst, i) => {
+        const r = CARD_DB[inst.cardId]?.rarity || "Common";
+        const anim = ["Legendary", "Mythic", "Secret", "Admin"].includes(r) ? `anim-pull-${r}` : "anim-pull-standard";
+        return renderCardHTML(inst, { hideDeckTag: true, extraClass: anim, animDelay: i * 140 });
+      }).join('');
+      document.getElementById('packRevealModal').classList.remove('hidden');
+    };
+
+    window.closePackRevealModal = function() {
+      document.getElementById('packRevealModal').classList.add('hidden');
+      renderBinder();
+    };
+
+    // =========================================================================
+    // K. BINDER & 12-CARD DECK MANAGEMENT
+    // =========================================================================
+    function renderBinder() {
+      const u = state.user;
+      if (!u) return;
+
+      document.getElementById('binderDeckCount').textContent = (u.deck || []).length;
+      const deckGrid = document.getElementById('activeDeckGrid');
+      let deckHtml = "";
+      for (let i = 0; i < 12; i++) {
+        const uid = u.deck[i];
+        const inst = uid ? u.binder.find(c => c.uid === uid) : null;
+        if (inst) {
+          deckHtml += renderCardHTML(inst, { onClick: `toggleDeckCard('${uid}')`, hideDeckTag: true });
+        } else {
+          deckHtml += `
+            <div class="min-h-[165px] rounded-xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center text-[11px] text-slate-500 p-2 text-center">
+              <span>Slot ${i + 1}</span>
+            </div>
+          `;
+        }
+      }
+      deckGrid.innerHTML = deckHtml;
+
+      const query = document.getElementById('binderSearchInput').value.toLowerCase();
+      const rar = document.getElementById('binderRarityFilter').value;
+      const mut = document.getElementById('binderMutationFilter').value;
+
+      const list = (u.binder || []).filter(inst => {
+        const c = getCardStats(inst);
+        if (query && !c.name.toLowerCase().includes(query) && !c.universe.toLowerCase().includes(query) && !c.skillName.toLowerCase().includes(query)) return false;
+        if (rar !== "ALL" && c.rarity !== rar) return false;
+        if (mut === "MUTATED" && !c.mutation) return false;
+        if (mut !== "ALL" && mut !== "MUTATED" && c.mutation !== mut) return false;
+        return true;
+      });
+
+      document.getElementById('binderTotalCopies').textContent = u.binder.length;
+      document.getElementById('binderCardsGrid').innerHTML = list.slice(0, 150).map(inst => renderCardHTML(inst)).join('');
+    }
+
+    window.toggleDeckCard = async function(uid) {
+      const u = state.user;
+      if (!u) return;
+      const idx = u.deck.indexOf(uid);
+      if (idx !== -1) {
+        if (u.deck.length <= 1) {
+          showToast("Keep at least 1 card in your active deck!", "error");
+          return;
+        }
+        u.deck.splice(idx, 1);
+      } else {
+        if (u.deck.length >= 12) {
+          showToast("Your deck is full (12/12). Remove a card first!", "error");
+          return;
+        }
+        u.deck.push(uid);
+      }
+      await saveAccount(u);
+      refreshAllUI();
+      renderBinder();
+    };
+
+    window.autoBuildBestDeck = async function() {
+      const u = state.user;
+      if (!u) return;
+      const sorted = [...u.binder].sort((a, b) => {
+        const sa = getCardStats(a);
+        const sb = getCardStats(b);
+        return (sb.finalAtk + sb.finalHp) - (sa.finalAtk + sa.finalHp);
+      });
+      u.deck = sorted.slice(0, 12).map(c => c.uid);
+      await saveAccount(u);
+      refreshAllUI();
+      renderBinder();
+      showToast("⚡ Equipped your strongest 12 anime cards!", "success");
+    };
+
+    // =========================================================================
+    // L. ONLINE MULTIVERSE PVP
+    // =========================================================================
+    function renderPvPRoster() {
+      const u = state.user;
+      const roster = document.getElementById('pvpOnlineRoster');
+      const allAccounts = Array.from(cloudUsersCache.values()).filter(a => !a.banned && a.username.toLowerCase() !== u?.username.toLowerCase());
+
+      if (allAccounts.length === 0) {
+        roster.innerHTML = `<div class="col-span-full text-xs text-slate-400">No other cloud summoners online yet — click "Find Online Opponent" for instant Multiverse Matchmaking!</div>`;
+        return;
+      }
+
+      roster.innerHTML = allAccounts.map(acc => `
+        <div class="rounded-xl bg-[#0d0a1f] border border-white/10 p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>${acc.username}</span>
+              ${acc.isDev || acc.isAdmin ? `<span class="text-[9px] px-1.5 py-0.2 rounded bg-rose-600 text-white font-black">ADMIN</span>` : ''}
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Deck: ${(acc.deck || []).length}/12 • Trophies: ${acc.trophies || 100} 🏆</div>
+          </div>
+          <button onclick="challengeCloudPlayer('${acc.username}')" class="px-3 py-1.5 rounded-lg btn-cyan-blue text-white font-bold text-[11px]">
+            Duel
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.findOnlineOpponent = function() {
+      const u = state.user;
+      const others = Array.from(cloudUsersCache.values()).filter(a => !a.banned && a.username.toLowerCase() !== u?.username.toLowerCase());
+      if (others.length > 0) {
+        const chosen = others[Math.floor(Math.random() * others.length)];
+        startBattle('pvp', 1, chosen);
+      } else {
+        startBattle('pvp', 1, {
+          username: "Kaito_Multiverse99",
+          deck: [],
+          binder: []
+        });
+      }
+    };
+
+    window.challengeCloudPlayer = function(targetUsername) {
+      const target = cloudUsersCache.get(targetUsername.toLowerCase());
+      if (!target) return;
+      startBattle('pvp', 1, target);
+    };
+
+    window.createPrivatePvPRoom = async function() {
+      const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+      document.getElementById('pvpRoomCodeInput').value = code;
+      if (firebaseReady && db && auth?.currentUser && state.user) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pvp_rooms', code);
+          await setDoc(roomRef, {
+            code,
+            host: state.user.username,
+            hostDeck: state.user.deck,
+            hostBinder: state.user.binder,
+            createdAt: Date.now()
+          });
+        } catch (e) { console.warn(e); }
+      }
+      showToast(`🔑 Private Duel Room Created: ${code} — Share this code with a friend!`, "success");
+    };
+
+    window.joinPrivatePvPRoom = async function() {
+      const code = document.getElementById('pvpRoomCodeInput').value.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast("Enter a valid 5-letter room code!", "error");
+        return;
+      }
+      if (firebaseReady && db && auth?.currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pvp_rooms', code);
+          const snap = await getDoc(roomRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            startBattle('pvp', 1, {
+              username: `${data.host} [Room ${code}]`,
+              deck: data.hostDeck || [],
+              binder: data.hostBinder || []
+            });
+            return;
+          }
+        } catch (e) { console.warn(e); }
+      }
+      startBattle('pvp', 1, { username: `Duelist [Room ${code}]`, deck: [], binder: [] });
+    };
+
+    // =========================================================================
+    // M. STORY MODE, ADVENT CALENDAR, APPRAISAL LAB, QUESTS, TOWER, PASS, PROFILE
+    // =========================================================================
+    const STORY_CHAPTERS = [
+      { ch: 1, title: "Chapter 1: Soul Society Invasion", boss: "Captain Byakuya", gold: 120, packId: "pack_1", scale: 0.9 },
+      { ch: 2, title: "Chapter 2: Infinite Castle Flames", boss: "Upper Moon Akaza", gold: 150, packId: "pack_2", scale: 1.05 },
+      { ch: 3, title: "Chapter 3: Shibuya Domain Incident", boss: "King of Curses Sukuna", gold: 185, packId: "pack_3", scale: 1.2 },
+      { ch: 4, title: "Chapter 4: Tournament of Universes", boss: "Ultra Instinct Goku", gold: 220, packId: "pack_4", scale: 1.35 },
+      { ch: 5, title: "Chapter 5: Monarch's Shadow Throne", boss: "Shadow Monarch Jin-Woo", gold: 260, packId: "pack_15", scale: 1.5 },
+      { ch: 6, title: "Chapter 6: Winter Solstice Finale", boss: "Seraphina of Noel", gold: 300, packId: "pack_christmas", scale: 1.65 }
+    ];
+
+    function renderStoryMode() {
+      const u = state.user;
+      if (!u) return;
+      const unlockedCh = u.storyChapter || 1;
+      document.getElementById('storyChaptersGrid').innerHTML = STORY_CHAPTERS.map(c => {
+        const open = c.ch <= unlockedCh;
+        const p = ALL_PACKS.find(x => x.id === c.packId) || ALL_PACKS[1];
+        return `
+          <div class="af-panel rounded-2xl p-5 flex flex-col justify-between border ${open ? 'border-indigo-400/40' : 'border-white/5 opacity-55'}">
+            <div>
+              <div class="flex justify-between text-[10px] font-bold mb-2">
+                <span class="text-cyan-300">CHAPTER ${c.ch}</span>
+                <span>${open ? '🔓 Unlocked' : '🔒 Locked'}</span>
+              </div>
+              <h3 class="font-display font-extrabold text-base text-white">${c.title}</h3>
+              <p class="text-xs text-slate-400 mt-1">Boss: <strong class="text-rose-300">${c.boss}</strong></p>
+              <div class="mt-3 p-2.5 rounded-xl bg-black/40 text-xs flex justify-between">
+                <span class="text-amber-300 font-bold">+${c.gold} 🪙</span>
+                <span class="text-fuchsia-300 font-semibold">+1 ${p.name}</span>
+              </div>
+            </div>
+            <button onclick="${open ? `startBattle('story', ${c.ch})` : ''}" ${!open ? 'disabled' : ''} class="mt-4 w-full py-2.5 rounded-xl ${open ? 'btn-magenta-purple text-white' : 'bg-white/5 text-slate-500'} font-bold text-xs">
+              ${open ? '⚔️ Enter Chapter' : 'Complete Previous Chapter'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdventCalendar() {
+      const u = state.user;
+      if (!u) return;
+      const claimed = u.adventClaimed || [];
+      document.getElementById('adventClaimedText').textContent = claimed.length;
+
+      let html = "";
+      for (let d = 1; d <= 25; d++) {
+        const isClaimed = claimed.includes(d);
+        let rewardLabel = `${d * 60} 🪙`;
+        if (d === 25) rewardLabel = "SECRET Seraphina";
+        else if (d % 5 === 0) rewardLabel = "Christmas Pack";
+        else if (d % 3 === 0) rewardLabel = "Mutation Serum";
+
+        html += `
+          <div onclick="claimAdventDoor(${d})" class="rounded-2xl p-4 text-center cursor-pointer transition border ${isClaimed ? 'bg-[#0c2626] border-emerald-400/70' : 'bg-[#120e29] border-white/10 hover:border-fuchsia-400/60'}">
+            <div class="font-tech font-extrabold text-xl ${isClaimed ? 'text-emerald-300' : 'text-white'}">${d}</div>
+            <div class="text-[11px] font-semibold mt-1 ${isClaimed ? 'text-emerald-400' : 'text-amber-300'}">
+              ${isClaimed ? 'Claimed' : rewardLabel}
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('adventGrid').innerHTML = html;
+    }
+
+    window.claimAdventDoor = async function(day) {
+      const u = state.user;
+      if (!u) return;
+      u.adventClaimed = u.adventClaimed || [];
+      if (u.adventClaimed.includes(day)) {
+        showToast(`Door ${day} already claimed!`, "info");
+        return;
+      }
+      u.adventClaimed.push(day);
+      if (day === 25) {
+        u.binder.push(makeCardInstance("XMAS-001", "Radiant", "S+"));
+        showToast("🎄 MERRY CHRISTMAS! Unlocked Secret Seraphina, Crimson Saint of Noel [S+]!", "success");
+      } else if (day % 5 === 0) {
+        u.inventoryPacks.push({ packId: "pack_christmas", source: `ADVENT DAY ${day}` });
+        showToast(`🎄 Advent Day ${day}: Added 1x Christmas Multiverse Pack to your Inventory!`, "success");
+      } else if (day % 3 === 0) {
+        u.serums = (u.serums || 0) + 1;
+        showToast(`🧬 Advent Day ${day}: Received +1 Mutation Serum!`, "success");
+      } else {
+        const goldAmt = day * 60;
+        u.gold += goldAmt;
+        showToast(`🪙 Advent Day ${day}: Received +${goldAmt} Gold!`, "success");
+      }
+      await saveAccount(u);
+      refreshAllUI();
+      renderAdventCalendar();
+    };
+
+    function renderAppraisalLab() {
+      const u = state.user;
+      if (!u) return;
+      const slot = document.getElementById('appraisalPreviewSlot');
+      const btn = document.getElementById('appraiseConfirmBtn');
+
+      if (state.selectedAppraisalUid) {
+        const inst = u.binder.find(c => c.uid === state.selectedAppraisalUid);
+        if (inst) {
+          slot.innerHTML = `<div class="w-44">${renderCardHTML(inst, { hideDeckTag: true })}</div>`;
+          btn.disabled = false;
+          btn.textContent = (u.crystals || 0) > 0 ? "Appraise Selected Card (1 💎 Crystal)" : "Appraise Selected Card (1000 🪙)";
+          return;
+        }
+      }
+      slot.innerHTML = `<span class="text-slate-400">No card selected</span>`;
+      btn.disabled = true;
+      btn.textContent = "Appraise Selected Card (1000 🪙)";
+    }
+
+    window.openAppraisalPicker = function() {
+      const u = state.user;
+      if (!u) return;
+      const drawer = document.getElementById('appraisalPickerDrawer');
+      drawer.classList.remove('hidden');
+      document.getElementById('appraisalPickerGrid').innerHTML = u.binder.slice(0, 90).map(inst =>
+        renderCardHTML(inst, { onClick: `pickAppraisalCard('${inst.uid}')`, hideDeckTag: true })
+      ).join('');
+    };
+
+    window.pickAppraisalCard = function(uid) {
+      state.selectedAppraisalUid = uid;
+      document.getElementById('appraisalPickerDrawer').classList.add('hidden');
+      renderAppraisalLab();
+    };
+
+    window.executeAppraisal = async function() {
+      const u = state.user;
+      if (!u || !state.selectedAppraisalUid) return;
+      const inst = u.binder.find(c => c.uid === state.selectedAppraisalUid);
+      if (!inst) return;
+
+      if ((u.crystals || 0) > 0) {
+        u.crystals -= 1;
+      } else if (u.isAdmin || u.gold >= 1000) {
+        if (!u.isAdmin) u.gold -= 1000;
+      } else {
+        showToast("Need 1000 Gold or 1 Appraisal Crystal!", "error");
+        return;
+      }
+
+      const totalW = APPRAISAL_TIERS.reduce((s, t) => s + t.weight, 0);
+      let r = Math.random() * totalW;
+      let chosen = APPRAISAL_TIERS[0];
+      for (const t of APPRAISAL_TIERS) {
+        if (r < t.weight) { chosen = t; break; }
+        r -= t.weight;
+      }
+
+      inst.appraisal = chosen.grade;
+      u.questStats = u.questStats || { wins: 0, packs: 0, appraisals: 0, claimed: [] };
+      u.questStats.appraisals += 1;
+      u.xp = (u.xp || 0) + 20;
+
+      await saveAccount(u);
+      refreshAllUI();
+      renderAppraisalLab();
+      showToast(`🔮 Appraised! Permanent Grade ${chosen.grade} (${chosen.label}) unlocked!`, "success");
+    };
+
+    const QUEST_DEFS = [
+      { id: "q_wins", title: "Win 3 Battles", key: "wins", target: 3, rewardGold: 180, rewardPack: "pack_1" },
+      { id: "q_packs", title: "Open 2 Packs", key: "packs", target: 2, rewardGold: 150, rewardPack: "pack_2" },
+      { id: "q_appraise", title: "Appraise 1 Card", key: "appraisals", target: 1, rewardGold: 220, rewardPack: "pack_3" }
+    ];
+
+    function renderDailyQuests() {
+      const u = state.user;
+      if (!u) return;
+      const qs = u.questStats || { wins: 0, packs: 0, appraisals: 0, claimed: [] };
+
+      document.getElementById('dailyQuestsList').innerHTML = QUEST_DEFS.map(q => {
+        const curr = Math.min(q.target, qs[q.key] || 0);
+        const done = curr >= q.target;
+        const isClaimed = (qs.claimed || []).includes(q.id);
+
+        return `
+          <div class="af-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 border border-white/10">
+            <div>
+              <div class="font-bold text-sm text-white">${q.title}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${curr}/${q.target} • Reward: +${q.rewardGold} 🪙 & +1 Booster Pack</div>
+            </div>
+            <button onclick="claimDailyQuest('${q.id}')" ${!done || isClaimed ? 'disabled' : ''}
+                    class="px-4 py-2 rounded-xl text-xs font-bold transition ${isClaimed ? 'bg-emerald-900/50 text-emerald-300' : done ? 'btn-gold-pink text-slate-950 font-black' : 'bg-white/5 text-slate-400'}">
+              ${isClaimed ? '✓ Claimed' : done ? 'Claim Reward' : 'In Progress'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.claimDailyQuest = async function(qId) {
+      const u = state.user;
+      const q = QUEST_DEFS.find(x => x.id === qId);
+      if (!u || !q) return;
+      u.questStats = u.questStats || { wins: 0, packs: 0, appraisals: 0, claimed: [] };
+      if ((u.questStats[q.key] || 0) < q.target || u.questStats.claimed.includes(qId)) return;
+
+      u.questStats.claimed.push(qId);
+      u.gold += q.rewardGold;
+      u.inventoryPacks.push({ packId: q.rewardPack, source: "DAILY QUEST" });
+      u.xp = (u.xp || 0) + 35;
+
+      await saveAccount(u);
+      refreshAllUI();
+      renderDailyQuests();
+      showToast(`📋 Quest Complete! Received +${q.rewardGold} 🪙 and +1 Booster Pack in Inventory!`, "success");
+    };
+
+    function renderInfiniteTower() {
+      const u = state.user;
+      if (!u) return;
+      document.getElementById('towerFloorDisplay').textContent = u.towerFloor || 1;
+      document.getElementById('towerBestDisplay').textContent = u.towerBest || 1;
+      const b = u.towerBuffs || { atk: 0, hp: 0 };
+      document.getElementById('towerActiveBuffsText').textContent = (b.atk || b.hp) ? `Active Run Buffs: +${b.atk} ATK / +${b.hp} HP` : "No buffs yet";
+    }
+
+    window.startTowerRun = function() {
+      const isAuto = document.getElementById('towerAutoFightCheckbox').checked;
+      startBattle('tower', state.user?.towerFloor || 1, null, isAuto);
+    };
+
+    const PREMIUM_TRACK_ITEMS = [
+      null,
+      { label: "145 Gold", icon: "🪙", type: "gold", amt: 145 },
+      { label: "170 Gold", icon: "🪙", type: "gold", amt: 170 },
+      { label: "Mutation Serum", icon: "🧬", type: "serum", qty: 1 },
+      { label: "2x Appraisal Crystal", icon: "💎", type: "crystal", qty: 2 },
+      { label: "NT-05 Shinobi Pack", icon: "🌀", type: "pack", packId: "pack_5" },
+      { label: "Mutation Serum x2", icon: "🧬", type: "serum", qty: 2 },
+      { label: "Cursed Domain Pack", icon: "👁️", type: "pack", packId: "pack_3" },
+      { label: "2x Appraisal Crystal", icon: "💎", type: "crystal", qty: 2 },
+      { label: "Christmas Pack", icon: "🎄", type: "pack", packId: "pack_christmas" },
+      { label: "MYTHIC Gojo Satoru", icon: "🔥", type: "card", cardId: "PACK3-003", mut: "Overcharged", grade: "S" }
+    ];
+
+    window.purchasePremiumPass = async function() {
+      const u = state.user;
+      if (!u) return;
+      if (u.premiumPass) {
+        showToast("Premium Pass is already unlocked!", "info");
+        return;
+      }
+      if (!u.isAdmin && u.gold < 20000) {
+        showToast("Need 20,000 Gold to unlock the Premium Battle Pass!", "error");
+        return;
+      }
+      if (!u.isAdmin) u.gold -= 20000;
+      u.premiumPass = true;
+      await saveAccount(u);
+      refreshAllUI();
+      renderBattlePass();
+      showToast("👑 PREMIUM BATTLE PASS UNLOCKED! Claim packs, Mutation Serums & Secret cards!", "success");
+    };
+
+    function renderBattlePass() {
+      const u = state.user;
+      if (!u) return;
+
+      const xp = u.xp || 0;
+      const tier = Math.min(40, Math.floor(xp / 100));
+      const remXp = xp % 100;
+
+      document.getElementById('bpCurrentTierText').textContent = tier;
+      document.getElementById('bpCurrentXpText').textContent = remXp;
+      document.getElementById('bpXpBarFill').style.width = remXp + "%";
+
+      const unlockBtn = document.getElementById('unlockPremiumPassBtn');
+      const activePill = document.getElementById('bpPremiumActivePill');
+      if (u.premiumPass) {
+        unlockBtn.classList.add('hidden');
+        activePill.classList.remove('hidden');
+      } else {
+        unlockBtn.classList.remove('hidden');
+        activePill.classList.add('hidden');
+      }
+
+      const track = document.getElementById('battlePassHorizontalTrack');
+      let html = "";
+      for (let t = 1; t <= 40; t++) {
+        const unlocked = t <= tier || t === 1;
+        const freeClaimed = (u.bpFreeClaimed || []).includes(t);
+        const premClaimed = (u.bpPremClaimed || []).includes(t);
+
+        let freeLabel = `${Math.min(225, 40 + t * 8)} Gold`;
+        let freeIcon = "🪙";
+        if (t % 8 === 0) { freeLabel = "Appraise Crystal"; freeIcon = "💎"; }
+        else if (t % 6 === 0) { freeLabel = "Mutation Serum"; freeIcon = "🧬"; }
+
+        const pItem = PREMIUM_TRACK_ITEMS[((t - 1) % 10) + 1];
+        let premLabel = pItem.label;
+        let premIcon = pItem.icon;
+        if (t === 20) { premLabel = "SECRET Soul Reaper"; premIcon = "🌸"; }
+        if (t === 30) { premLabel = "Christmas Pack x2"; premIcon = "🎄"; }
+        if (t === 40) { premLabel = "SECRET Ultra Saiyan"; premIcon = "🌌"; }
+
+        html += `
+          <div class="min-w-[148px] flex flex-col gap-2 text-center">
+            <div class="text-xs font-bold text-slate-300">Tier ${t}</div>
+
+            <!-- TOP BOX: FREE TRACK -->
+            <div onclick="claimFreePass(${t})" class="rounded-2xl p-3 cursor-pointer transition border ${freeClaimed ? 'bg-emerald-950/50 border-emerald-400/50' : unlocked ? 'bg-gradient-to-b from-amber-700/45 to-amber-950/60 border-amber-400/60 hover:scale-103' : 'bg-[#17132e] border-white/10 opacity-60'}">
+              <div class="text-2xl my-1">${freeIcon}</div>
+              <div class="text-xs font-bold text-white truncate">${freeLabel}</div>
+              <div class="mt-2 py-1 rounded-lg bg-black/45 text-[10px] font-bold text-slate-200">
+                ${freeClaimed ? '✓ Claimed' : unlocked ? 'CLAIM' : '🔒'}
+              </div>
+            </div>
+
+            <!-- BOTTOM BOX: PREMIUM TRACK -->
+            <div onclick="claimPremiumPass(${t})" class="rounded-2xl p-3 cursor-pointer transition border ${premClaimed ? 'bg-emerald-950/50 border-emerald-400/50' : (u.premiumPass && unlocked) ? 'bg-gradient-to-b from-fuchsia-700/45 to-purple-950/70 border-fuchsia-400/70 hover:scale-103' : 'bg-[#17132e] border-amber-500/20 opacity-65'}">
+              <div class="text-2xl my-1">${premIcon}</div>
+              <div class="text-xs font-bold text-amber-200 truncate">${premLabel}</div>
+              <div class="mt-2 py-1 rounded-lg bg-black/45 text-[10px] font-bold text-amber-300">
+                ${premClaimed ? '✓ Claimed' : !u.premiumPass ? '👑 20k Pass' : unlocked ? 'CLAIM' : '🔒'}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      track.innerHTML = html;
+    }
+
+    window.claimFreePass = async function(tier) {
+      const u = state.user;
+      if (!u) return;
+      const unlockedTier = Math.max(1, Math.min(40, Math.floor((u.xp || 0) / 100)));
+      if (tier > unlockedTier) return;
+      u.bpFreeClaimed = u.bpFreeClaimed || [];
+      if (u.bpFreeClaimed.includes(tier)) return;
+
+      u.bpFreeClaimed.push(tier);
+      if (tier % 8 === 0) {
+        u.crystals = (u.crystals || 0) + 1;
+        showToast("💎 Claimed +1 Appraisal Crystal!", "success");
+      } else if (tier % 6 === 0) {
+        u.serums = (u.serums || 0) + 1;
+        showToast("🧬 Claimed +1 Mutation Serum!", "success");
+      } else {
+        const g = Math.min(225, 40 + tier * 8);
+        u.gold += g;
+        showToast(`🪙 Claimed +${g} Gold from Free Pass!`, "success");
+      }
+      await saveAccount(u);
+      refreshAllUI();
+      renderBattlePass();
+    };
+
+    window.claimPremiumPass = async function(tier) {
+      const u = state.user;
+      if (!u || !u.premiumPass) {
+        showToast("Unlock the Premium Battle Pass (20,000 🪙) to claim Premium rewards!", "error");
+        return;
+      }
+      const unlockedTier = Math.max(1, Math.min(40, Math.floor((u.xp || 0) / 100)));
+      if (tier > unlockedTier) return;
+      u.bpPremClaimed = u.bpPremClaimed || [];
+      if (u.bpPremClaimed.includes(tier)) return;
+
+      u.bpPremClaimed.push(tier);
+      const pItem = PREMIUM_TRACK_ITEMS[((tier - 1) % 10) + 1];
+
+      if (tier === 20) {
+        u.binder.push(makeCardInstance("PACK1-001", "Radiant", "S"));
+        showToast("🌸 PREMIUM TIER 20: Unlocked Secret Soul Reaper [S]!", "success");
+      } else if (tier === 30) {
+        u.inventoryPacks.push({ packId: "pack_christmas", source: "PREMIUM PASS" }, { packId: "pack_christmas", source: "PREMIUM PASS" });
+        showToast("🎄 PREMIUM TIER 30: Added 2x Christmas Multiverse Packs to Inventory!", "success");
+      } else if (tier === 40) {
+        u.binder.push(makeCardInstance("PACK4-001", "Cursed", "S+"));
+        showToast("🌌 PREMIUM TIER 40: Unlocked Secret Ultra Saiyan [S+]!", "success");
+      } else if (pItem.type === "pack") {
+        u.inventoryPacks.push({ packId: pItem.packId, source: "PREMIUM PASS" });
+        showToast(`🎒 PREMIUM REWARD: Added ${pItem.label} to Inventory Vault!`, "success");
+      } else if (pItem.type === "serum") {
+        u.serums = (u.serums || 0) + pItem.qty;
+        showToast(`🧬 PREMIUM REWARD: Received +${pItem.qty} Mutation Serum(s)!`, "success");
+      } else if (pItem.type === "crystal") {
+        u.crystals = (u.crystals || 0) + pItem.qty;
+        showToast(`💎 PREMIUM REWARD: Received +${pItem.qty} Appraisal Crystals!`, "success");
+      } else if (pItem.type === "card") {
+        u.binder.push(makeCardInstance(pItem.cardId, pItem.mut, pItem.grade));
+        showToast(`🔥 PREMIUM REWARD: Unlocked ${pItem.label}!`, "success");
+      } else {
+        u.gold += pItem.amt || 150;
+        showToast(`🪙 PREMIUM REWARD: Received +${pItem.amt || 150} Gold!`, "success");
+      }
+
+      await saveAccount(u);
+      refreshAllUI();
+      renderBattlePass();
+    };
+
+    function renderProfile() {
+      const u = state.user;
+      if (!u) return;
+
+      const uniqueCount = new Set((u.binder || []).map(c => c.cardId)).size;
+      let title = u.isDev ? "Multiverse Architect" : u.isAdmin ? "Grand Administrator" : "Rookie";
+      if (!u.isDev && !u.isAdmin) {
+        if (uniqueCount >= 250) title = "Multiverse Overlord";
+        else if (uniqueCount >= 100) title = "Astral Champion";
+        else if (uniqueCount >= 30) title = "Anime Duelist";
+      }
+      document.getElementById('profileTitleText').textContent = title;
+
+      const favInst = u.favoriteCardUid ? u.binder.find(c => c.uid === u.favoriteCardUid) : null;
+      document.getElementById('profileFavCardText').textContent = favInst ? CARD_DB[favInst.cardId]?.name : "None";
+      document.getElementById('profileFavCardPreview').innerHTML = favInst ? renderCardHTML(favInst, { hideDeckTag: true }) : "";
+    }
+
+    window.openFavoriteCardPicker = function() {
+      const u = state.user;
+      if (!u) return;
+      const drawer = document.getElementById('favCardPickerDrawer');
+      drawer.classList.remove('hidden');
+      document.getElementById('favCardPickerGrid').innerHTML = u.binder.slice(0, 80).map(inst =>
+        renderCardHTML(inst, { onClick: `setFavoriteCard('${inst.uid}')`, hideDeckTag: true })
+      ).join('');
+    };
+
+    window.setFavoriteCard = async function(uid) {
+      const u = state.user;
+      if (!u) return;
+      u.favoriteCardUid = uid;
+      document.getElementById('favCardPickerDrawer').classList.add('hidden');
+      await saveAccount(u);
+      renderProfile();
+      showToast("⭐ Favorite Card updated on your Profile!", "success");
+    };
+
+    window.copyMyDeckCode = function() {
+      const u = state.user;
+      if (!u) return;
+      const cardIds = (u.deck || []).map(uid => u.binder.find(c => c.uid === uid)?.cardId).filter(Boolean);
+      const code = "AF-" + btoa(JSON.stringify(cardIds));
+      const input = document.getElementById('deckCodeInput');
+      input.value = code;
+      input.select();
+      document.execCommand('copy');
+      showToast("📋 Deck Code copied to clipboard!", "success");
+    };
+
+    window.importDeckCode = async function() {
+      const u = state.user;
+      const raw = document.getElementById('deckCodeInput').value.trim();
+      if (!u || !raw.startsWith("AF-")) {
+        showToast("Invalid Aetherforge Deck Code!", "error");
+        return;
+      }
+      try {
+        const ids = JSON.parse(atob(raw.slice(3)));
+        const matchedUids = [];
+        ids.forEach(cid => {
+          const found = u.binder.find(c => c.cardId === cid && !matchedUids.includes(c.uid));
+          if (found && matchedUids.length < 12) matchedUids.push(found.uid);
+        });
+        if (matchedUids.length === 0) {
+          showToast("You don't own any of the cards in that Deck Code yet!", "error");
+          return;
+        }
+        u.deck = matchedUids;
+        await saveAccount(u);
+        refreshAllUI();
+        showToast(`✅ Imported ${matchedUids.length} cards into your active deck!`, "success");
+      } catch (e) {
+        showToast("Could not decode Deck Code.", "error");
+      }
+    };
+
+    // =========================================================================
+    // N. TACTICAL 3-LANE COMBAT ENGINE
+    // =========================================================================
+    window.startBattle = function(mode, param = 1, customOpp = null, autoFight = false) {
+      const u = state.user;
+      if (!u || !u.deck || u.deck.length === 0) {
+        showToast("Add at least 1 card to your Deck in the Binder first!", "error");
+        return;
+      }
+
+      const towerBonus = mode === 'tower' ? (u.towerBuffs || { atk: 0, hp: 0 }) : { atk: 0, hp: 0 };
+      const fullDeck = u.deck.map(uid => {
+        const inst = u.binder.find(c => c.uid === uid);
+        if (!inst) return null;
+        const st = getCardStats(inst);
+        return {
+          ...st,
+          currHp: st.finalHp + towerBonus.hp,
+          currAtk: st.finalAtk + towerBonus.atk,
+          burnTurns: 0
+        };
+      }).filter(Boolean);
+
+      if (fullDeck.length === 0) return;
+
+      let enemyName = "Rival Duelist";
+      let enemyCards = [];
+      let rewardGold = 75;
+      let rewardPackId = null;
+      let enemyMaxHp = 25;
+
+      if (mode === 'npc') {
+        const rival = NPC_RIVALS.find(r => r.tier === param) || NPC_RIVALS[0];
+        enemyName = rival.name;
+        rewardGold = rival.bounty;
+        const isFirst = !(u.npcCleared || []).includes(rival.tier);
+        rewardPackId = isFirst ? rival.packId : null;
+        enemyMaxHp = 22 + rival.tier * 2;
+        enemyCards = buildAIDeck(6, rival.tier >= 7 ? ["Epic", "Legendary", "Mythic"] : ["Common", "Rare", "Epic"], rival.scale);
+      } else if (mode === 'story') {
+        const ch = STORY_CHAPTERS.find(c => c.ch === param) || STORY_CHAPTERS[0];
+        enemyName = ch.boss;
+        rewardGold = ch.gold;
+        rewardPackId = ch.packId;
+        enemyMaxHp = 25 + ch.ch * 3;
+        enemyCards = buildAIDeck(6, ["Epic", "Legendary", "Mythic"], ch.scale);
+      } else if (mode === 'tower') {
+        const floor = u.towerFloor || 1;
+        enemyName = `Tower Guardian (Floor ${floor})`;
+        rewardGold = Math.min(180, 45 + floor * 12);
+        rewardPackId = floor % 5 === 0 ? "pack_christmas" : null;
+        enemyMaxHp = 20 + floor * 3;
+        enemyCards = buildAIDeck(6, floor >= 4 ? ["Legendary", "Mythic", "Secret"] : ["Rare", "Epic", "Legendary"], 0.85 + floor * 0.14);
+      } else if (mode === 'pvp' && customOpp) {
+        enemyName = customOpp.username;
+        rewardGold = 200;
+        rewardPackId = "pack_4";
+        const oppDeck = (customOpp.deck || [])
+          .map(uid => (customOpp.binder || []).find(c => c.uid === uid))
+          .filter(Boolean)
+          .map(inst => {
+            const st = getCardStats(inst);
+            return { ...st, currHp: st.finalHp, currAtk: st.finalAtk, burnTurns: 0 };
+          });
+        enemyCards = oppDeck.length > 0 ? oppDeck : buildAIDeck(6, ["Epic", "Legendary", "Mythic"], 1.1);
+      }
+
+      const shuffled = [...fullDeck].sort(() => Math.random() - 0.5);
+      const startHand = shuffled.slice(0, 5);
+      const drawPile = shuffled.slice(5);
+
+      state.combat = {
+        mode,
+        param,
+        autoFight,
+        turn: 1,
+        playerHp: 25,
+        playerMaxHp: 25,
+        enemyHp: enemyMaxHp,
+        enemyMaxHp,
+        enemyName,
+        rewardGold,
+        rewardPackId,
+        playerHand: startHand,
+        playerDrawPile: drawPile,
+        enemyHand: enemyCards,
+        playerLanes: [null, null, null],
+        enemyLanes: [null, null, null],
+        selectedHandIdx: 0,
+        logs: [`⚔️ Duel started against ${enemyName}!`]
+      };
+
+      aiDeployTurn();
+
+      document.getElementById('battleModal').classList.remove('hidden');
+      document.getElementById('battleModeTag').textContent = mode.toUpperCase() + (autoFight ? " • AUTO-FIGHT" : " DUEL");
+      document.getElementById('battleHeaderTitle').textContent = `${u.username} vs ${enemyName}`;
+      document.getElementById('battleEnemyName').textContent = enemyName;
+      document.getElementById('battlePlayerName').textContent = u.username;
+      renderBattleModal();
+
+      if (autoFight) {
+        if (state.autoFightTimer) clearInterval(state.autoFightTimer);
+        state.autoFightTimer = setInterval(() => {
+          if (!state.combat) {
+            clearInterval(state.autoFightTimer);
+            return;
+          }
+          for (let l = 0; l < 3; l++) {
+            if (!state.combat.playerLanes[l] && state.combat.playerHand.length > 0) {
+              state.combat.selectedHandIdx = 0;
+              deployCardToLane(l);
+            }
+          }
+          executeBattleTurn();
+        }, 1100);
+      }
+    };
+
+    function buildAIDeck(count, rarities, mult) {
+      const pool = Object.values(CARD_DB).filter(c => rarities.includes(c.rarity));
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const b = pool[Math.floor(Math.random() * pool.length)];
+        const mut = Math.random() < 0.25 ? MUTATIONS[Math.floor(Math.random() * MUTATIONS.length)].name : null;
+        const hp = Math.max(2, Math.round(b.hp * mult));
+        const atk = Math.max(1, Math.round(b.atk * mult));
+        list.push({ ...b, uid: "ai_" + i, mutation: mut, appraisal: null, finalHp: hp, finalAtk: atk, currHp: hp, currAtk: atk, burnTurns: 0 });
+      }
+      return list;
+    }
+
+    function aiDeployTurn() {
+      const c = state.combat;
+      if (!c) return;
+      for (let i = 0; i < 3; i++) {
+        if (!c.enemyLanes[i] && c.enemyHand.length > 0) {
+          const card = c.enemyHand.shift();
+          c.enemyLanes[i] = card;
+          c.logs.push(`👹 ${c.enemyName} summoned ${card.name} to Lane ${i + 1}!`);
+          break;
+        }
+      }
+    }
+
+    window.selectBattleHand = function(idx) {
+      if (!state.combat) return;
+      state.combat.selectedHandIdx = idx;
+      renderBattleModal();
+    };
+
+    window.deployCardToLane = function(lane) {
+      const c = state.combat;
+      if (!c || c.playerLanes[lane] || c.playerHand.length === 0) return;
+      const idx = Math.min(c.selectedHandIdx, c.playerHand.length - 1);
+      const card = c.playerHand.splice(idx, 1)[0];
+      c.playerLanes[lane] = card;
+      c.selectedHandIdx = 0;
+      c.logs.push(`✨ You deployed ${card.name} (${card.currAtk} ATK / ${card.currHp} HP) to Lane ${lane + 1}!`);
+      renderBattleModal();
+    };
+
+    window.executeBattleTurn = async function() {
+      const c = state.combat;
+      if (!c) return;
+
+      for (let i = 0; i < 3; i++) {
+        const e = c.enemyLanes[i];
+        if (e && e.burnTurns > 0) {
+          e.currHp -= 1;
+          e.burnTurns -= 1;
+          c.logs.push(`🔥 Burning deals 1 DMG to ${e.name} (${e.burnTurns} turns left)!`);
+          spawnCombatPopup(`enemyLane${i}`, "-1 🔥", "text-orange-400");
+          if (e.currHp <= 0) c.enemyLanes[i] = null;
+        }
+        const p = c.playerLanes[i];
+        if (p && p.burnTurns > 0) {
+          p.currHp -= 1;
+          p.burnTurns -= 1;
+          spawnCombatPopup(`playerLane${i}`, "-1 🔥", "text-orange-400");
+          if (p.currHp <= 0) c.playerLanes[i] = null;
+        }
+      }
+
+      for (let i = 0; i < 3; i++) {
+        const p = c.playerLanes[i];
+        if (!p) continue;
+        const e = c.enemyLanes[i];
+
+        if (p.mutation === "Overcharged") c.enemyHp -= 1;
+        if (p.mutation === "Abyssal") c.playerHp = Math.min(c.playerMaxHp, c.playerHp + 1);
+        if (p.id === "ADMIN-001") c.playerHp = Math.min(c.playerMaxHp, c.playerHp + 3);
+
+        if (e) {
+          e.currHp -= p.currAtk;
+          spawnCombatPopup(`enemyLane${i}`, `-${p.currAtk}`, "text-rose-400");
+          c.logs.push(`⚔️ ${p.name} hits ${e.name} for ${p.currAtk} DMG!`);
+          if (p.mutation === "Burning" && e.currHp > 0) {
+            e.burnTurns = 2;
+            c.logs.push(`🔥 ${p.name} ignited ${e.name} (1 DMG/turn for 2 turns)!`);
+          }
+          if (p.mutation === "Frostbitten" && e.currHp > 0) {
+            e.currAtk = Math.max(1, e.currAtk - 1);
+          }
+          if (e.currHp <= 0) {
+            c.logs.push(`💀 Defeated ${e.name}!`);
+            c.enemyLanes[i] = null;
+          }
+        } else {
+          c.enemyHp -= p.currAtk;
+          c.logs.push(`💥 ${p.name} strikes ${c.enemyName} directly for ${p.currAtk} DMG!`);
+        }
+      }
+
+      if (c.enemyHp <= 0) {
+        await concludeBattle(true);
+        return;
+      }
+
+      aiDeployTurn();
+      for (let i = 0; i < 3; i++) {
+        const e = c.enemyLanes[i];
+        if (!e) continue;
+        const p = c.playerLanes[i];
+        if (p) {
+          p.currHp -= e.currAtk;
+          spawnCombatPopup(`playerLane${i}`, `-${e.currAtk}`, "text-rose-400");
+          c.logs.push(`👹 ${e.name} hits your ${p.name} for ${e.currAtk} DMG!`);
+          if (e.mutation === "Burning" && p.currHp > 0) p.burnTurns = 2;
+          if (p.currHp <= 0) {
+            c.logs.push(`💔 Your ${p.name} fell!`);
+            c.playerLanes[i] = null;
+          }
+        } else {
+          c.playerHp -= e.currAtk;
+          c.logs.push(`🩸 ${e.name} hits your Hero directly for ${e.currAtk} DMG!`);
+        }
+      }
+
+      if (c.playerHp <= 0) {
+        await concludeBattle(false);
+        return;
+      }
+
+      if (c.playerHand.length < 5 && c.playerDrawPile.length > 0) {
+        c.playerHand.push(c.playerDrawPile.shift());
+      }
+
+      c.turn += 1;
+      renderBattleModal();
+    };
+
+    async function concludeBattle(won) {
+      if (state.autoFightTimer) clearInterval(state.autoFightTimer);
+      const c = state.combat;
+      const u = state.user;
+      document.getElementById('battleModal').classList.add('hidden');
+      state.combat = null;
+
+      if (won && u) {
+        u.gold += c.rewardGold;
+        u.trophies = (u.trophies || 100) + 25;
+        u.xp = (u.xp || 0) + 50;
+        u.questStats = u.questStats || { wins: 0, packs: 0, appraisals: 0, claimed: [] };
+        u.questStats.wins += 1;
+
+        let extraMsg = "";
+        if (c.rewardPackId) {
+          u.inventoryPacks.push({ packId: c.rewardPackId, source: `${c.mode.toUpperCase()} VICTORY` });
+          const pName = ALL_PACKS.find(p => p.id === c.rewardPackId)?.name || "Booster Pack";
+          extraMsg = ` & +1 ${pName} in Inventory!`;
+        }
+
+        if (c.mode === 'npc') {
+          u.npcCleared = u.npcCleared || [];
+          if (!u.npcCleared.includes(c.param)) u.npcCleared.push(c.param);
+        } else if (c.mode === 'story') {
+          if (c.param === (u.storyChapter || 1) && u.storyChapter < 6) u.storyChapter += 1;
+        } else if (c.mode === 'tower') {
+          u.towerFloor = (u.towerFloor || 1) + 1;
+          u.towerBest = Math.max(u.towerBest || 1, u.towerFloor);
+          u.towerBuffs = u.towerBuffs || { atk: 0, hp: 0 };
+          u.towerBuffs.atk += 1;
+          u.towerBuffs.hp += 1;
+          extraMsg += " (+1 ATK / +1 HP Tower Run Buff!)";
+        }
+
+        await saveAccount(u);
+        refreshAllUI();
+        showToast(`🏆 VICTORY! Earned +${c.rewardGold} 🪙, +50 Pass XP${extraMsg}`, "success");
+      } else if (u) {
+        if (c.mode === 'tower') {
+          u.towerFloor = 1;
+          u.towerBuffs = { atk: 0, hp: 0 };
+          await saveAccount(u);
+        }
+        showToast("💀 Defeat! Upgrade your deck or appraise cards at the Lab and try again!", "error");
+      }
+
+      renderNPCArena();
+      renderStoryMode();
+      renderInfiniteTower();
+    }
+
+    window.forfeitBattle = function() {
+      if (state.autoFightTimer) clearInterval(state.autoFightTimer);
+      state.combat = null;
+      document.getElementById('battleModal').classList.add('hidden');
+    };
+
+    function renderBattleModal() {
+      const c = state.combat;
+      if (!c) return;
+
+      document.getElementById('battleTurnCount').textContent = c.turn;
+      document.getElementById('battleEnemyHpText').textContent = Math.max(0, c.enemyHp);
+      document.getElementById('battleEnemyMaxHpText').textContent = c.enemyMaxHp;
+      document.getElementById('battleEnemyHpBar').style.width = Math.max(0, (c.enemyHp / c.enemyMaxHp) * 100) + "%";
+
+      document.getElementById('battlePlayerHpText').textContent = Math.max(0, c.playerHp);
+      document.getElementById('battlePlayerMaxHpText').textContent = c.playerMaxHp;
+      document.getElementById('battlePlayerHpBar').style.width = Math.max(0, (c.playerHp / c.playerMaxHp) * 100) + "%";
+
+      for (let i = 0; i < 3; i++) {
+        const eSlot = document.getElementById(`enemyLane${i}`);
+        const e = c.enemyLanes[i];
+        eSlot.innerHTML = e ? renderUnitSlotHTML(e) : `<span class="text-[11px] text-rose-400/40 font-bold">Enemy Lane ${i + 1}</span>`;
+
+        const pSlot = document.getElementById(`playerLane${i}`);
+        const p = c.playerLanes[i];
+        pSlot.innerHTML = p ? renderUnitSlotHTML(p) : `<span class="text-[11px] text-cyan-300/60 font-semibold">+ Deploy Lane ${i + 1}</span>`;
+      }
+
+      document.getElementById('battleHandGrid').innerHTML = c.playerHand.map((card, idx) => `
+        <div onclick="selectBattleHand(${idx})" class="rounded-xl p-2 cursor-pointer transition rarity-${card.rarity} ${idx === c.selectedHandIdx ? 'ring-2 ring-amber-400 scale-105' : 'opacity-85 hover:opacity-100'}">
+          <div class="text-[10px] font-bold text-white truncate">${card.name}</div>
+          <div class="h-14 my-1 rounded overflow-hidden">${generateAnimeCardArtSVG(card)}</div>
+          <div class="flex justify-between text-xs font-tech font-extrabold">
+            <span class="text-rose-400">⚔️${card.currAtk}</span>
+            <span class="text-emerald-400">❤️${card.currHp}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const logBox = document.getElementById('battleLogFeed');
+      logBox.innerHTML = c.logs.slice(-10).map(l => `<div>${l}</div>`).join('');
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function renderUnitSlotHTML(u) {
+      return `
+        <div class="w-full rounded-xl p-1.5 rarity-${u.rarity} ${u.mutation ? 'mut-' + u.mutation : ''} text-center">
+          <div class="flex justify-between items-center text-[9px] font-bold px-1">
+            <span class="truncate text-white">${u.name}</span>
+            ${u.burnTurns > 0 ? `<span class="text-orange-400">🔥${u.burnTurns}</span>` : ''}
+          </div>
+          <div class="h-16 my-1 rounded overflow-hidden">${generateAnimeCardArtSVG(u)}</div>
+          <div class="flex justify-around text-xs font-tech font-extrabold bg-black/65 rounded py-0.5">
+            <span class="text-rose-400">⚔️ ${u.currAtk}</span>
+            <span class="text-emerald-400">❤️ ${u.currHp}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function spawnCombatPopup(elId, txt, color) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const p = document.createElement('div');
+      p.className = `dmg-popup text-lg ${color}`;
+      p.style.left = "45%";
+      p.style.top = "30%";
+      p.textContent = txt;
+      el.appendChild(p);
+      setTimeout(() => p.remove(), 900);
+    }
+
+    // =========================================================================
+    // O. DEVELOPER / ADMIN EXCLUSIVE COMMANDS CONSOLE
+    // =========================================================================
+    window.fillCmd = function(txt) {
+      document.getElementById('adminCmdInput').value = txt;
+    };
+
+    function appendConsole(msg, cls = "text-slate-200") {
+      const log = document.getElementById('adminConsoleLog');
+      const div = document.createElement('div');
+      div.className = cls;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    window.handleAdminCommand = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminCmdInput');
+      const raw = input.value.trim();
+      if (!raw) return;
+      input.value = "";
+
+      const u = state.user;
+      if (!u || (!u.isDev && !u.isAdmin)) {
+        appendConsole("ACCESS DENIED.", "text-rose-500");
+        return;
+      }
+
+      appendConsole(`> ${raw}`, "text-amber-300");
+      const lower = raw.toLowerCase();
+
+      if (lower === "/spawn mutation rain" || lower === "/spawn mutation ring") {
+        const next = !globalServerEvents.mutationRain;
+        setMutationRainActive(next);
+        if (firebaseReady && db && auth?.currentUser) {
+          try {
+            const globalRef = doc(db, 'artifacts', appId, 'public', 'data', 'server_events', 'global');
+            await setDoc(globalRef, { mutationRain: next, by: u.username, at: Date.now() });
+          } catch (err) { console.warn(err); }
+        }
+        if (next) {
+          appendConsole("🌧️ COSMIC MUTATION RAIN STARTED! Mutation odds increased to 30% across all packs!", "text-fuchsia-400 font-bold");
+          showToast("🌧️ Mutation Rain active! Odds boosted to 30%!", "success");
+        } else {
+          appendConsole("🛑 MUTATION RAIN STOPPED! Mutation odds returned to normal (5%).", "text-cyan-300 font-bold");
+          showToast("🛑 Mutation Rain stopped!", "info");
+        }
+        return;
+      }
+
+      const parts = raw.split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+
+      if (cmd === "/ban") {
+        const target = parts[1];
+        if (!target) {
+          appendConsole("Usage: /ban (player username)", "text-rose-400");
+          return;
+        }
+        if (target.toLowerCase() === "devmaster") {
+          appendConsole("🛡️ SYSTEM SHIELD: The Developer Account (DevMaster) CANNOT be banned!", "text-rose-500 font-bold");
+          showToast("Protected Account: DevMaster cannot be banned!", "error");
+          return;
+        }
+        const acc = await loadAccount(target);
+        if (!acc) {
+          appendConsole(`Player '${target}' not found.`, "text-rose-400");
+          return;
+        }
+        acc.banned = true;
+        await saveAccount(acc);
+        await deleteAccount(target);
+        appendConsole(`🔨 BANNED & DELETED '${acc.username}' from Aetherforge cloud!`, "text-rose-400 font-bold");
+        return;
+      }
+
+      if (cmd === "/admin") {
+        const target = parts[1];
+        if (!target) {
+          appendConsole("Usage: /admin (player username)", "text-rose-400");
+          return;
+        }
+        const acc = await loadAccount(target);
+        if (!acc) {
+          appendConsole(`Player '${target}' not found.`, "text-rose-400");
+          return;
+        }
+        acc.isAdmin = true;
+        acc.gold = 9999999;
+        await saveAccount(acc);
+        if (acc.username.toLowerCase() === u.username.toLowerCase()) {
+          state.user = acc;
+          refreshAllUI();
+        }
+        appendConsole(`👑 Promoted '${acc.username}' to ADMIN (infinite Gold, all packs, Commands access; DevMaster ban-protected).`, "text-emerald-400 font-bold");
+        return;
+      }
+
+      if (cmd === "/inspect" || cmd === "/view" || cmd === "/see") {
+        const target = parts[1];
+        if (!target) {
+          appendConsole("Usage: /inspect (player username)", "text-rose-400");
+          return;
+        }
+        const acc = await loadAccount(target);
+        if (!acc) {
+          appendConsole(`Player '${target}' not found.`, "text-rose-400");
+          return;
+        }
+        const sample = (acc.binder || []).slice(0, 6).map(i => CARD_DB[i.cardId]?.name || i.cardId).join(", ");
+        appendConsole(
+          `🔍 ACCOUNT [${acc.username}]: Role=${acc.isDev ? 'DEV' : acc.isAdmin ? 'ADMIN' : 'PLAYER'} | Gold=${acc.gold} | Serums=${acc.serums} | Crystals=${acc.crystals} | Binder=${(acc.binder || []).length} cards | InventoryPacks=${(acc.inventoryPacks || []).length} | Cards: [${sample}]`,
+          "text-cyan-300"
+        );
+        return;
+      }
+
+      if (cmd === "/give") {
+        const target = parts[1];
+        const giftRaw = parts.slice(2).join(" ");
+        if (!target || !giftRaw) {
+          appendConsole("Usage: /give (player username) (card or item or money)", "text-rose-400");
+          return;
+        }
+        const acc = await loadAccount(target);
+        if (!acc) {
+          appendConsole(`Player '${target}' not found.`, "text-rose-400");
+          return;
+        }
+
+        const gLower = giftRaw.toLowerCase();
+
+        if (/^\d+$/.test(gLower) || gLower.startsWith("gold ") || gLower.startsWith("money ")) {
+          const amt = parseInt(gLower.replace(/\D/g, ''), 10) || 10000;
+          acc.gold = (acc.gold || 0) + amt;
+          await saveAccount(acc);
+          if (acc.username.toLowerCase() === u.username.toLowerCase()) { state.user = acc; refreshAllUI(); }
+          appendConsole(`🪙 Gave ${amt.toLocaleString()} Gold to ${acc.username}!`, "text-amber-300 font-bold");
+          return;
+        }
+
+        if (gLower.includes("serum") || gLower.includes("potion")) {
+          const qty = parseInt(gLower.replace(/\D/g, ''), 10) || 1;
+          acc.serums = (acc.serums || 0) + qty;
+          await saveAccount(acc);
+          if (acc.username.toLowerCase() === u.username.toLowerCase()) { state.user = acc; refreshAllUI(); }
+          appendConsole(`🧬 Gave ${qty} Mutation Serum(s) to ${acc.username}!`, "text-cyan-300 font-bold");
+          return;
+        }
+
+        if (gLower.includes("crystal")) {
+          const qty = parseInt(gLower.replace(/\D/g, ''), 10) || 1;
+          acc.crystals = (acc.crystals || 0) + qty;
+          await saveAccount(acc);
+          if (acc.username.toLowerCase() === u.username.toLowerCase()) { state.user = acc; refreshAllUI(); }
+          appendConsole(`💎 Gave ${qty} Appraisal Crystal(s) to ${acc.username}!`, "text-purple-300 font-bold");
+          return;
+        }
+
+        if (gLower.includes("unreleased") || gLower.startsWith("pack ")) {
+          let targetPackId = "unreleased";
+          if (!gLower.includes("unreleased")) {
+            const pKey = gLower.replace(/^pack\s+/, "").trim();
+            const foundP = ALL_PACKS.find(p => p.id.toLowerCase() === pKey || p.name.toLowerCase().includes(pKey));
+            if (!foundP) {
+              appendConsole(`Pack '${pKey}' not found. Try 'unreleased', 'pack_christmas', or 'pack_1'..'pack_20'.`, "text-rose-400");
+              return;
+            }
+            targetPackId = foundP.id;
+          }
+          const packObj = ALL_PACKS.find(p => p.id === targetPackId);
+          acc.inventoryPacks = acc.inventoryPacks || [];
+          acc.inventoryPacks.push({
+            packId: targetPackId,
+            source: targetPackId === "unreleased" ? "GIFTED UNRELEASED VAULT" : `GIFTED BY ${u.username.toUpperCase()}`
+          });
+          await saveAccount(acc);
+          if (acc.username.toLowerCase() === u.username.toLowerCase()) {
+            state.user = acc;
+            refreshAllUI();
+            renderInventoryVault();
+          }
+          appendConsole(`🌌 Sent [${packObj.name}] to ${acc.username}'s Inventory Vault!`, "text-fuchsia-300 font-bold");
+          return;
+        }
+
+        let matchedCard = null;
+        if (gLower.includes("admin") || gLower.includes("chronos sovereign")) {
+          matchedCard = CARD_DB["ADMIN-001"];
+        } else if (CARD_DB[giftRaw.toUpperCase()]) {
+          matchedCard = CARD_DB[giftRaw.toUpperCase()];
+        } else {
+          matchedCard = Object.values(CARD_DB).find(c => c.name.toLowerCase().includes(gLower));
+        }
+
+        if (matchedCard) {
+          const inst = makeCardInstance(
+            matchedCard.id,
+            matchedCard.id === "ADMIN-001" ? "Cursed" : null,
+            matchedCard.id === "ADMIN-001" ? "S+" : null
+          );
+          acc.binder.push(inst);
+          await saveAccount(acc);
+          if (acc.username.toLowerCase() === u.username.toLowerCase()) {
+            state.user = acc;
+            refreshAllUI();
+            renderBinder();
+          }
+          appendConsole(`🎴 Gave [${matchedCard.rarity}] "${matchedCard.name}" (${matchedCard.hp} HP / ${matchedCard.atk} ATK) to ${acc.username}!`, "text-emerald-300 font-bold");
+          return;
+        }
+
+        appendConsole(`Unknown card or item '${giftRaw}'.`, "text-rose-400");
+        return;
+      }
+
+      appendConsole(`Unknown command '${cmd}'. Use /ban, /give, /spawn mutation rain, /inspect, or /admin.`, "text-rose-400");
+    };
+
+    // =========================================================================
+    // P. TOAST NOTIFICATIONS & BOOTSTRAP
+    // =========================================================================
+    window.showToast = function(msg, type = "info") {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const styles = {
+        success: "bg-[#112926]/95 border-emerald-400/60 text-emerald-200",
+        error: "bg-[#2c1122]/95 border-rose-500/60 text-rose-200",
+        info: "bg-[#1a1538]/95 border-fuchsia-400/60 text-fuchsia-100"
+      };
+      div.className = `pointer-events-auto p-3.5 rounded-xl border shadow-2xl text-xs font-semibold backdrop-blur-md transition ${styles[type] || styles.info}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = "0";
+        setTimeout(() => div.remove(), 300);
+      }, 3600);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCloud();
+    });
+  </script>
+</body>
+</html>
